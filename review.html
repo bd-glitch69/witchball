@@ -4,15 +4,15 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Witchball viewer: review</title>
-  <script type="module" crossorigin src="./assets/school_games-C_8aav_Y.js"></script>
+  <script type="module" crossorigin src="./assets/flightview-ybfqPPcg.js"></script>
   <script type="module" crossorigin src="./assets/rolldown-runtime-XKyaHtl9.js"></script>
   <script type="module" crossorigin src="./assets/CanvasPool-C8TL04p2.js"></script>
   <script type="module" crossorigin src="./assets/canvasUtils-30AujGy8.js"></script>
   <script type="module" crossorigin src="./assets/RenderTargetSystem-Dvyqi79B.js"></script>
   <script type="module" crossorigin src="./assets/getTextureBatchBindGroup-DAd8pHX4.js"></script>
   <script type="module" crossorigin src="./assets/getTexelRangeRects-j-NjzLRM.js"></script>
-  <script type="module" crossorigin src="./assets/main-BfYGrlrT.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/main-BqW8c2e1.css">
+  <script type="module" crossorigin src="./assets/main-DPmZS0MW.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/main-BEEPxfVw.css">
 
   <link rel="manifest" href="./manifest.webmanifest" />
   <meta name="theme-color" content="#2c363d" />
@@ -36,6 +36,7 @@
         <input id="seed" size="10" aria-label="seed" />
         <button type="submit" class="primary">Load</button>
       </form>
+      <button type="button" id="ctl-toggle" class="ctl-btn" aria-controls="cbar" aria-expanded="true" title="Show or hide the playback controls under the field (C); they tuck away by themselves while the game plays">Controls</button>
       <button type="button" id="open-lineups" class="lineups-btn" title="Both clubs' lineups and bullpens (L); the game waits where it is">Lineups</button>
     </div>
   </header>
@@ -64,9 +65,14 @@
         <div id="casts" hidden aria-live="polite"></div>
         <div id="zone" hidden></div>
       </div>
-      <div id="caption">
-        <div id="cap-line"></div>
-      </div>
+      <!-- the commentary under the field, one feed (the author, 28 November 2026): the plate appearance, then its calls
+           newest first, in a box of one height so the field and the controls never move; Pitch by the heading -->
+      <section id="now" aria-live="polite">
+        <div id="now-top"><h2 id="now-head"></h2>
+        <button type="button" id="pitch" hidden title="Play the next pitch and everything that follows from it (space)">Pitch ▸</button></div>
+        <div id="now-who"></div>
+        <ol id="now-lines"></ol>
+      </section>
       <!-- beneath the field. A wide screen shows every control at once; a phone shows one row (play / pause, replay, speed,
            and the two menus) and opens View or Plays below it: .view and .nav mark what each menu holds, .d and .p the
            wide-screen and the phone wording of a label (style.css) -->
@@ -92,15 +98,11 @@
         <label id="l-dots" class="view">dots <select id="labels"><option value="numbers">shirt numbers</option><option value="positions">positions</option></select></label>
         <label id="l-find" class="nav">find <select id="kinds"></select></label>
         <button id="findnext" class="nav">next ▸</button>
+        <label id="l-pitchmode" class="view" title="Pitch by pitch: the game waits before each pitch; Pitch (or space) plays it and everything that follows from it"><input type="checkbox" id="pitchmode" /> <span class="d">pitch by pitch</span><span class="p">Pitch by pitch: wait before each pitch</span></label>
       </div>
       </div>
     </section>
     <aside id="side">
-      <section id="now">
-        <h2 id="now-head"></h2>
-        <div id="now-who"></div>
-        <ol id="now-lines"></ol>
-      </section>
       <section id="pbp-wrap">
         <h3>Play-by-play</h3>
         <div id="pbp"></div>
@@ -112,6 +114,12 @@
       </details>
     </aside>
   </main>
+  <!-- after the final, once it has sat a while (main.ts, finalprompt.ts): back to the club, or stay -->
+  <div id="final-prompt" role="dialog" aria-label="Back to your club" hidden>
+    <span class="fp-text">That's the game.</span>
+    <a class="fp-go" href="./hub.html">Return to club hub</a>
+    <button type="button" class="fp-stay" title="Stay on the final (Esc)">Stay</button>
+  </div>
   <div id="who-back" hidden></div>
   <div id="who" role="dialog" aria-label="Card" hidden>
     <button id="who-close" title="Close (Esc): back to the same pitch" aria-label="Close">×</button>
