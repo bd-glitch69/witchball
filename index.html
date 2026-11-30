@@ -4,15 +4,15 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Witchball viewer</title>
-  <script type="module" crossorigin src="./assets/boxbat-BSxofkNQ.js"></script>
+  <script type="module" crossorigin src="./assets/boxbat-ibKKrNeY.js"></script>
   <script type="module" crossorigin src="./assets/rolldown-runtime-XKyaHtl9.js"></script>
   <script type="module" crossorigin src="./assets/CanvasPool-C8TL04p2.js"></script>
   <script type="module" crossorigin src="./assets/canvasUtils-30AujGy8.js"></script>
   <script type="module" crossorigin src="./assets/RenderTargetSystem-Dvyqi79B.js"></script>
   <script type="module" crossorigin src="./assets/getTextureBatchBindGroup-DAd8pHX4.js"></script>
   <script type="module" crossorigin src="./assets/getTexelRangeRects-j-NjzLRM.js"></script>
-  <script type="module" crossorigin src="./assets/main-CUgR8PVL.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/main-DKXIjo4P.css">
+  <script type="module" crossorigin src="./assets/main-CS8dVhVu.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/main-DO4998cI.css">
 
   <link rel="manifest" href="./manifest.webmanifest" />
   <meta name="theme-color" content="#2c363d" />
@@ -42,16 +42,20 @@
             <div class="team" id="sb-away"><i class="chip"></i><span class="abbr"></span><b class="runs"></b></div>
             <div class="team" id="sb-home"><i class="chip"></i><span class="abbr"></span><b class="runs"></b></div>
           </div>
+          <!-- the broadcast scorebug (the author, 29 November 2026, from a picture): the bases and the half-inning above, the
+               count and the outs below, then the pitcher and the batter across the foot; no pitch clock -->
           <div class="state">
-            <div class="inning"><span id="sb-half">Top</span><span id="sb-inn">1st</span></div>
-            <svg id="sb-bases" viewBox="0 0 44 30" aria-label="bases">
-              <rect class="b2" x="16" y="2" width="10" height="10" transform="rotate(45 21 7)" />
-              <rect class="b3" x="5" y="13" width="10" height="10" transform="rotate(45 10 18)" />
-              <rect class="b1" x="27" y="13" width="10" height="10" transform="rotate(45 32 18)" />
-            </svg>
-            <!-- the count and the outs in words (the pre-alpha scorebug audit: "1-2" by the score read as another score) -->
-            <div class="countouts"><span id="sb-balls">0 balls</span><span id="sb-strikes">0 strikes</span><span class="outs-row"><span id="sb-outs"><i></i><i></i><i></i></span><span id="sb-outn">0 out</span></span></div>
+            <div class="state-row">
+              <svg id="sb-bases" viewBox="0 0 44 30" aria-label="bases">
+                <rect class="b2" x="16" y="2" width="10" height="10" transform="rotate(45 21 7)" />
+                <rect class="b3" x="5" y="13" width="10" height="10" transform="rotate(45 10 18)" />
+                <rect class="b1" x="27" y="13" width="10" height="10" transform="rotate(45 32 18)" />
+              </svg>
+              <span class="inning"><span id="sb-half">▲</span><span id="sb-inn">1</span></span>
+            </div>
+            <div class="state-row"><span id="sb-count">0-0</span><span id="sb-outn">0 OUT</span></div>
           </div>
+          <div class="men"><div id="sb-pitcher"></div><div id="sb-batter"></div></div>
         </div>
         <div id="card"></div>
         <div id="tip" class="fieldpanel" hidden></div>
