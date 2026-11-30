@@ -1,0 +1,787 @@
+{
+  "meta": {
+    "generator": "spritepipe",
+    "version": 1,
+    "character": "beach_girl",
+    "image": "beach_girl.png",
+    "size": {
+      "w": 960,
+      "h": 672
+    },
+    "cell": {
+      "w": 96,
+      "h": 96
+    },
+    "palette": [
+      "#391109",
+      "#521f13",
+      "#722516",
+      "#6b3e28",
+      "#913620",
+      "#935c3d",
+      "#b4482e",
+      "#c86234",
+      "#b4805b",
+      "#f14c5b",
+      "#e37950",
+      "#e1986d",
+      "#f0b17a",
+      "#fbb7bc",
+      "#fac687",
+      "#ffffff"
+    ],
+    "transparentIndex": 0,
+    "variant": {
+      "size": 96,
+      "palette": 16,
+      "treatment": 3
+    },
+    "anchorNote": "anchor = ground contact point (x centre, y = first row below the feet)"
+  },
+  "anchor": {
+    "x": 48,
+    "y": 93
+  },
+  "frames": [
+    {
+      "name": "idle_0",
+      "x": 0,
+      "y": 0,
+      "w": 96,
+      "h": 96,
+      "anchor": {
+        "x": 48,
+        "y": 93
+      }
+    },
+    {
+      "name": "idle_1",
+      "x": 96,
+      "y": 0,
+      "w": 96,
+      "h": 96,
+      "anchor": {
+        "x": 48,
+        "y": 93
+      }
+    },
+    {
+      "name": "idle_2",
+      "x": 192,
+      "y": 0,
+      "w": 96,
+      "h": 96,
+      "anchor": {
+        "x": 48,
+        "y": 93
+      }
+    },
+    {
+      "name": "idle_3",
+      "x": 288,
+      "y": 0,
+      "w": 96,
+      "h": 96,
+      "anchor": {
+        "x": 48,
+        "y": 93
+      }
+    },
+    {
+      "name": "idle_4",
+      "x": 384,
+      "y": 0,
+      "w": 96,
+      "h": 96,
+      "anchor": {
+        "x": 48,
+        "y": 93
+      }
+    },
+    {
+      "name": "idle_5",
+      "x": 480,
+      "y": 0,
+      "w": 96,
+      "h": 96,
+      "anchor": {
+        "x": 48,
+        "y": 93
+      }
+    },
+    {
+      "name": "walk_right_0",
+      "x": 0,
+      "y": 96,
+      "w": 96,
+      "h": 96,
+      "anchor": {
+        "x": 48,
+        "y": 93
+      }
+    },
+    {
+      "name": "walk_right_1",
+      "x": 96,
+      "y": 96,
+      "w": 96,
+      "h": 96,
+      "anchor": {
+        "x": 48,
+        "y": 93
+      }
+    },
+    {
+      "name": "walk_right_2",
+      "x": 192,
+      "y": 96,
+      "w": 96,
+      "h": 96,
+      "anchor": {
+        "x": 48,
+        "y": 93
+      }
+    },
+    {
+      "name": "walk_right_3",
+      "x": 288,
+      "y": 96,
+      "w": 96,
+      "h": 96,
+      "anchor": {
+        "x": 48,
+        "y": 93
+      }
+    },
+    {
+      "name": "walk_right_4",
+      "x": 384,
+      "y": 96,
+      "w": 96,
+      "h": 96,
+      "anchor": {
+        "x": 48,
+        "y": 93
+      }
+    },
+    {
+      "name": "walk_right_5",
+      "x": 480,
+      "y": 96,
+      "w": 96,
+      "h": 96,
+      "anchor": {
+        "x": 48,
+        "y": 93
+      }
+    },
+    {
+      "name": "walk_right_6",
+      "x": 576,
+      "y": 96,
+      "w": 96,
+      "h": 96,
+      "anchor": {
+        "x": 48,
+        "y": 93
+      }
+    },
+    {
+      "name": "walk_right_7",
+      "x": 672,
+      "y": 96,
+      "w": 96,
+      "h": 96,
+      "anchor": {
+        "x": 48,
+        "y": 93
+      }
+    },
+    {
+      "name": "walk_right_8",
+      "x": 768,
+      "y": 96,
+      "w": 96,
+      "h": 96,
+      "anchor": {
+        "x": 48,
+        "y": 93
+      }
+    },
+    {
+      "name": "walk_right_9",
+      "x": 864,
+      "y": 96,
+      "w": 96,
+      "h": 96,
+      "anchor": {
+        "x": 48,
+        "y": 93
+      }
+    },
+    {
+      "name": "walk_left_0",
+      "x": 0,
+      "y": 192,
+      "w": 96,
+      "h": 96,
+      "anchor": {
+        "x": 48,
+        "y": 93
+      }
+    },
+    {
+      "name": "walk_left_1",
+      "x": 96,
+      "y": 192,
+      "w": 96,
+      "h": 96,
+      "anchor": {
+        "x": 48,
+        "y": 93
+      }
+    },
+    {
+      "name": "walk_left_2",
+      "x": 192,
+      "y": 192,
+      "w": 96,
+      "h": 96,
+      "anchor": {
+        "x": 48,
+        "y": 93
+      }
+    },
+    {
+      "name": "walk_left_3",
+      "x": 288,
+      "y": 192,
+      "w": 96,
+      "h": 96,
+      "anchor": {
+        "x": 48,
+        "y": 93
+      }
+    },
+    {
+      "name": "walk_left_4",
+      "x": 384,
+      "y": 192,
+      "w": 96,
+      "h": 96,
+      "anchor": {
+        "x": 48,
+        "y": 93
+      }
+    },
+    {
+      "name": "walk_left_5",
+      "x": 480,
+      "y": 192,
+      "w": 96,
+      "h": 96,
+      "anchor": {
+        "x": 48,
+        "y": 93
+      }
+    },
+    {
+      "name": "walk_left_6",
+      "x": 576,
+      "y": 192,
+      "w": 96,
+      "h": 96,
+      "anchor": {
+        "x": 48,
+        "y": 93
+      }
+    },
+    {
+      "name": "walk_left_7",
+      "x": 672,
+      "y": 192,
+      "w": 96,
+      "h": 96,
+      "anchor": {
+        "x": 48,
+        "y": 93
+      }
+    },
+    {
+      "name": "walk_left_8",
+      "x": 768,
+      "y": 192,
+      "w": 96,
+      "h": 96,
+      "anchor": {
+        "x": 48,
+        "y": 93
+      }
+    },
+    {
+      "name": "walk_left_9",
+      "x": 864,
+      "y": 192,
+      "w": 96,
+      "h": 96,
+      "anchor": {
+        "x": 48,
+        "y": 93
+      }
+    },
+    {
+      "name": "surprise_0",
+      "x": 0,
+      "y": 288,
+      "w": 96,
+      "h": 96,
+      "anchor": {
+        "x": 48,
+        "y": 93
+      }
+    },
+    {
+      "name": "surprise_1",
+      "x": 96,
+      "y": 288,
+      "w": 96,
+      "h": 96,
+      "anchor": {
+        "x": 48,
+        "y": 93
+      }
+    },
+    {
+      "name": "surprise_2",
+      "x": 192,
+      "y": 288,
+      "w": 96,
+      "h": 96,
+      "anchor": {
+        "x": 48,
+        "y": 93
+      }
+    },
+    {
+      "name": "surprise_3",
+      "x": 288,
+      "y": 288,
+      "w": 96,
+      "h": 96,
+      "anchor": {
+        "x": 48,
+        "y": 93
+      }
+    },
+    {
+      "name": "surprise_4",
+      "x": 384,
+      "y": 288,
+      "w": 96,
+      "h": 96,
+      "anchor": {
+        "x": 48,
+        "y": 93
+      }
+    },
+    {
+      "name": "surprise_5",
+      "x": 480,
+      "y": 288,
+      "w": 96,
+      "h": 96,
+      "anchor": {
+        "x": 48,
+        "y": 93
+      }
+    },
+    {
+      "name": "angry_0",
+      "x": 0,
+      "y": 384,
+      "w": 96,
+      "h": 96,
+      "anchor": {
+        "x": 48,
+        "y": 93
+      }
+    },
+    {
+      "name": "angry_1",
+      "x": 96,
+      "y": 384,
+      "w": 96,
+      "h": 96,
+      "anchor": {
+        "x": 48,
+        "y": 93
+      }
+    },
+    {
+      "name": "angry_2",
+      "x": 192,
+      "y": 384,
+      "w": 96,
+      "h": 96,
+      "anchor": {
+        "x": 48,
+        "y": 93
+      }
+    },
+    {
+      "name": "angry_3",
+      "x": 288,
+      "y": 384,
+      "w": 96,
+      "h": 96,
+      "anchor": {
+        "x": 48,
+        "y": 93
+      }
+    },
+    {
+      "name": "angry_4",
+      "x": 384,
+      "y": 384,
+      "w": 96,
+      "h": 96,
+      "anchor": {
+        "x": 48,
+        "y": 93
+      }
+    },
+    {
+      "name": "angry_5",
+      "x": 480,
+      "y": 384,
+      "w": 96,
+      "h": 96,
+      "anchor": {
+        "x": 48,
+        "y": 93
+      }
+    },
+    {
+      "name": "sad_0",
+      "x": 0,
+      "y": 480,
+      "w": 96,
+      "h": 96,
+      "anchor": {
+        "x": 48,
+        "y": 93
+      }
+    },
+    {
+      "name": "sad_1",
+      "x": 96,
+      "y": 480,
+      "w": 96,
+      "h": 96,
+      "anchor": {
+        "x": 48,
+        "y": 93
+      }
+    },
+    {
+      "name": "sad_2",
+      "x": 192,
+      "y": 480,
+      "w": 96,
+      "h": 96,
+      "anchor": {
+        "x": 48,
+        "y": 93
+      }
+    },
+    {
+      "name": "sad_3",
+      "x": 288,
+      "y": 480,
+      "w": 96,
+      "h": 96,
+      "anchor": {
+        "x": 48,
+        "y": 93
+      }
+    },
+    {
+      "name": "sad_4",
+      "x": 384,
+      "y": 480,
+      "w": 96,
+      "h": 96,
+      "anchor": {
+        "x": 48,
+        "y": 93
+      }
+    },
+    {
+      "name": "sad_5",
+      "x": 480,
+      "y": 480,
+      "w": 96,
+      "h": 96,
+      "anchor": {
+        "x": 48,
+        "y": 93
+      }
+    },
+    {
+      "name": "sit_0",
+      "x": 0,
+      "y": 576,
+      "w": 96,
+      "h": 96,
+      "anchor": {
+        "x": 48,
+        "y": 93
+      }
+    },
+    {
+      "name": "sit_1",
+      "x": 96,
+      "y": 576,
+      "w": 96,
+      "h": 96,
+      "anchor": {
+        "x": 48,
+        "y": 93
+      }
+    },
+    {
+      "name": "sit_2",
+      "x": 192,
+      "y": 576,
+      "w": 96,
+      "h": 96,
+      "anchor": {
+        "x": 48,
+        "y": 93
+      }
+    },
+    {
+      "name": "sit_3",
+      "x": 288,
+      "y": 576,
+      "w": 96,
+      "h": 96,
+      "anchor": {
+        "x": 48,
+        "y": 93
+      }
+    },
+    {
+      "name": "sit_4",
+      "x": 384,
+      "y": 576,
+      "w": 96,
+      "h": 96,
+      "anchor": {
+        "x": 48,
+        "y": 93
+      }
+    },
+    {
+      "name": "sit_5",
+      "x": 480,
+      "y": 576,
+      "w": 96,
+      "h": 96,
+      "anchor": {
+        "x": 48,
+        "y": 93
+      }
+    }
+  ],
+  "animations": {
+    "idle": {
+      "frames": [
+        "idle_0",
+        "idle_1",
+        "idle_2",
+        "idle_3",
+        "idle_4",
+        "idle_5"
+      ],
+      "durations": [
+        180,
+        180,
+        180,
+        180,
+        180,
+        180
+      ],
+      "loop": true,
+      "next": null,
+      "mirrorOf": null,
+      "note": null
+    },
+    "walk_right": {
+      "frames": [
+        "walk_right_0",
+        "walk_right_1",
+        "walk_right_2",
+        "walk_right_3",
+        "walk_right_4",
+        "walk_right_5",
+        "walk_right_6",
+        "walk_right_7",
+        "walk_right_8",
+        "walk_right_9"
+      ],
+      "durations": [
+        110,
+        90,
+        80,
+        90,
+        80,
+        110,
+        90,
+        80,
+        90,
+        80
+      ],
+      "loop": true,
+      "next": null,
+      "mirrorOf": null,
+      "note": "Re-sequenced as a two-step cycle (contact, recoil, swing, passing, reach) x2. Swing and reach frames are synthesized with legswing (skinned leg rotation toward vertical); the source had no frames bridging recoil->passing or passing->stride."
+    },
+    "walk_left": {
+      "frames": [
+        "walk_left_0",
+        "walk_left_1",
+        "walk_left_2",
+        "walk_left_3",
+        "walk_left_4",
+        "walk_left_5",
+        "walk_left_6",
+        "walk_left_7",
+        "walk_left_8",
+        "walk_left_9"
+      ],
+      "durations": [
+        110,
+        90,
+        80,
+        90,
+        80,
+        110,
+        90,
+        80,
+        90,
+        80
+      ],
+      "loop": true,
+      "next": null,
+      "mirrorOf": "walk_right",
+      "note": "Mirrored walk_right: guaranteed identical cycle and stride in both directions."
+    },
+    "surprise": {
+      "frames": [
+        "surprise_0",
+        "surprise_1",
+        "surprise_2",
+        "surprise_3",
+        "surprise_4",
+        "surprise_5"
+      ],
+      "durations": [
+        90,
+        90,
+        240,
+        160,
+        160,
+        300
+      ],
+      "loop": false,
+      "next": null,
+      "mirrorOf": null,
+      "note": null
+    },
+    "angry": {
+      "frames": [
+        "angry_0",
+        "angry_1",
+        "angry_2",
+        "angry_3",
+        "angry_4",
+        "angry_5"
+      ],
+      "durations": [
+        140,
+        140,
+        140,
+        140,
+        140,
+        140
+      ],
+      "loop": true,
+      "next": null,
+      "mirrorOf": null,
+      "note": null
+    },
+    "sad": {
+      "frames": [
+        "sad_0",
+        "sad_1",
+        "sad_2",
+        "sad_3",
+        "sad_4",
+        "sad_5"
+      ],
+      "durations": [
+        220,
+        200,
+        200,
+        400,
+        200,
+        220
+      ],
+      "loop": true,
+      "next": null,
+      "mirrorOf": null,
+      "note": null
+    },
+    "sit": {
+      "frames": [
+        "sit_0",
+        "sit_1",
+        "sit_2",
+        "sit_3",
+        "sit_4",
+        "sit_5"
+      ],
+      "durations": [
+        140,
+        140,
+        160,
+        220,
+        260,
+        260
+      ],
+      "loop": false,
+      "next": "sit_idle",
+      "mirrorOf": null,
+      "note": null
+    },
+    "sit_idle": {
+      "frames": [
+        "sit_3",
+        "sit_4",
+        "sit_5",
+        "sit_4"
+      ],
+      "durations": [
+        420,
+        420,
+        420,
+        420
+      ],
+      "loop": true,
+      "next": null,
+      "mirrorOf": null,
+      "note": "Seated loop built from the last three sit frames (ping-pong)."
+    }
+  }
+}
