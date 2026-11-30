@@ -4,15 +4,15 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Witchball viewer: review</title>
-  <script type="module" crossorigin src="./assets/boxbat-gzdPtzXZ.js"></script>
+  <script type="module" crossorigin src="./assets/boxbat-DRF7bRCF.js"></script>
   <script type="module" crossorigin src="./assets/rolldown-runtime-XKyaHtl9.js"></script>
   <script type="module" crossorigin src="./assets/CanvasPool-C8TL04p2.js"></script>
   <script type="module" crossorigin src="./assets/canvasUtils-30AujGy8.js"></script>
   <script type="module" crossorigin src="./assets/RenderTargetSystem-Dvyqi79B.js"></script>
   <script type="module" crossorigin src="./assets/getTextureBatchBindGroup-DAd8pHX4.js"></script>
   <script type="module" crossorigin src="./assets/getTexelRangeRects-j-NjzLRM.js"></script>
-  <script type="module" crossorigin src="./assets/main-02D0adrp.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/main-BEEPxfVw.css">
+  <script type="module" crossorigin src="./assets/main-qyq3Qb-T.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/main-DKXIjo4P.css">
 
   <link rel="manifest" href="./manifest.webmanifest" />
   <meta name="theme-color" content="#2c363d" />
@@ -27,7 +27,7 @@
   <!-- the review page: the demo games and any seed, in any park (?seed=, ?park=, ?league=; M2_VIEWER.md). A career game's
        match screen is index.html?watch=, without these controls -->
   <header id="bar" class="review">
-    <a class="to-hub" href="./hub.html" title="Back to your club">← Club</a>
+    <a class="to-hub" href="./hub.html" title="Back to your club's hub">← <span class="wide">Back to the hub</span><span class="narrow">Hub</span></a>
     <div class="brand">Witchball</div>
     <div id="matchup"></div>
     <div class="tools">
@@ -50,13 +50,14 @@
             <div class="team" id="sb-home"><i class="chip"></i><span class="abbr"></span><b class="runs"></b></div>
           </div>
           <div class="state">
-            <div class="inning"><span id="sb-half">▲</span><span id="sb-inn">1</span></div>
+            <div class="inning"><span id="sb-half">Top</span><span id="sb-inn">1st</span></div>
             <svg id="sb-bases" viewBox="0 0 44 30" aria-label="bases">
               <rect class="b2" x="16" y="2" width="10" height="10" transform="rotate(45 21 7)" />
               <rect class="b3" x="5" y="13" width="10" height="10" transform="rotate(45 10 18)" />
               <rect class="b1" x="27" y="13" width="10" height="10" transform="rotate(45 32 18)" />
             </svg>
-            <div class="countouts"><span id="sb-count">0-0</span><span id="sb-outs"><i></i><i></i><i></i></span></div>
+            <!-- the count and the outs in words (the pre-alpha scorebug audit: "1-2" by the score read as another score) -->
+            <div class="countouts"><span id="sb-balls">0 balls</span><span id="sb-strikes">0 strikes</span><span class="outs-row"><span id="sb-outs"><i></i><i></i><i></i></span><span id="sb-outn">0 out</span></span></div>
           </div>
         </div>
         <div id="card"></div>
