@@ -1,6 +1,7 @@
 // Witchball offline: this build's files, kept on the device (tools/phone_build.ts)
-const CACHE = "witchball-eede2c643ce9";
-const FILES = ["./","./assets/CanvasPool-C8TL04p2.js","./assets/RenderTargetSystem-Dvyqi79B.js","./assets/boxbat-ibKKrNeY.js","./assets/browserAll-x1yXt5xu.js","./assets/canvasUtils-30AujGy8.js","./assets/gate.worker-CZhyLA_o.js","./assets/getTexelRangeRects-j-NjzLRM.js","./assets/getTextureBatchBindGroup-DAd8pHX4.js","./assets/hub-CGdcupIY.css","./assets/hub-Cszl46JR.js","./assets/init-BWXnhxHT.js","./assets/main-CS8dVhVu.js","./assets/main-DO4998cI.css","./assets/rolldown-runtime-XKyaHtl9.js","./assets/season.worker-BCMs3dHG.js","./assets/swm-sim-1.4.0-COSIaGZH.js","./assets/swm-sim-1.5.0-yVJTRcYn.js","./assets/swm-sim-1.6.0-DbaL9Ss7.js","./assets/swm-sim-1.7.0-pKpBBOFG.js","./assets/swm-sim-1.8.0-kvbU6N2g.js","./assets/webworkerAll-yoaqsiHW.js","./hub.html","./icon-180.png","./icon-192.png","./icon-512.png","./index.html","./manifest.webmanifest","./review.html"];
+const CACHE = "witchball-16645718c68a";
+const FILES = ["./","./assets/CanvasPool-C8TL04p2.js","./assets/RenderTargetSystem-Dvyqi79B.js","./assets/boxbat-ibKKrNeY.js","./assets/browserAll-BxrYRIPi.js","./assets/canvasUtils-30AujGy8.js","./assets/gate.worker-CZhyLA_o.js","./assets/getTexelRangeRects-j-NjzLRM.js","./assets/getTextureBatchBindGroup-DAd8pHX4.js","./assets/hub-CGdcupIY.css","./assets/hub-Cszl46JR.js","./assets/init-CzJ_DQNs.js","./assets/main-B3LeWJkW.js","./assets/main-CKECiBt_.css","./assets/rolldown-runtime-XKyaHtl9.js","./assets/season.worker-BCMs3dHG.js","./assets/swm-sim-1.4.0-COSIaGZH.js","./assets/swm-sim-1.5.0-yVJTRcYn.js","./assets/swm-sim-1.6.0-DbaL9Ss7.js","./assets/swm-sim-1.7.0-pKpBBOFG.js","./assets/swm-sim-1.8.0-kvbU6N2g.js","./assets/webworkerAll-BhtrVZYe.js","./familiar/animals/roster.json","./familiar/manticore/emotes.png","./familiar/manticore/idle.png","./familiar/manticore/manticore.json","./familiar/manticore/sleep.png","./familiar/manticore/surprised.png","./familiar/manticore/walk_side.png","./hub.html","./icon-180.png","./icon-192.png","./icon-512.png","./index.html","./manifest.webmanifest","./review.html"];
+const ONDEMAND = /^familiar\/animals\/.*\.png$/;
 // every file is asked of the server afresh ("reload" goes past the browser's own cache: Pages lets a page be reused for
 // ten minutes, and a page of the build before, kept here, would ask for scripts this build no longer has). All or
 // nothing: one file that fails fails the install, and the build before stays in charge with its own files
@@ -11,5 +12,10 @@ self.addEventListener("activate", (e) => e.waitUntil(caches.keys().then((ks) => 
 // asked for with an Origin header the cached requests lacked, so a server's Vary must not split them)
 self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET" || new URL(e.request.url).origin !== location.origin) return;
-  e.respondWith(caches.match(e.request, { ignoreSearch: true, ignoreVary: true }).then((hit) => hit || fetch(e.request)));
+  e.respondWith(caches.match(e.request, { ignoreSearch: true, ignoreVary: true }).then((hit) => hit || fetch(e.request).then((r) => {
+    // a pet's sheet is kept once fetched, so that animal comes back offline
+    const path = new URL(e.request.url).pathname.slice(new URL(registration.scope).pathname.length);
+    if (r.ok && ONDEMAND.test(path)) { const copy = r.clone(); caches.open(CACHE).then((c) => c.put(e.request, copy)); }
+    return r;
+  })));
 });
