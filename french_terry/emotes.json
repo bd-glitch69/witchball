@@ -1,0 +1,147 @@
+{
+  "cell": 16,
+  "sheets": {
+    "frost": "emotes_frost.png",
+    "mint": "emotes_mint.png"
+  },
+  "placement": {
+    "as_drawn": "x = ax + dx, y = ay + dy",
+    "flipped": "x = (frame_w - 1 - ax) - dx - (w - 1), y = ay + dy; never flip the emote's pixels",
+    "source_rect": "x = col * cell, y = row * cell, size w x h"
+  },
+  "cues": {
+    "zzz": {
+      "row": 0,
+      "attach": "zzz",
+      "note": "Sleep. Small z, then big Z higher up; loop the pair.",
+      "frames": [
+        {
+          "col": 0,
+          "dx": -4,
+          "dy": -6,
+          "w": 5,
+          "h": 6
+        },
+        {
+          "col": 1,
+          "dx": -2,
+          "dy": -11,
+          "w": 7,
+          "h": 7
+        }
+      ]
+    },
+    "sweat": {
+      "row": 1,
+      "attach": "nose",
+      "note": "Scared. A drop forms by the nose and runs down.",
+      "frames": [
+        {
+          "col": 0,
+          "dx": -1,
+          "dy": -9,
+          "w": 5,
+          "h": 6
+        },
+        {
+          "col": 1,
+          "dx": -1,
+          "dy": -8,
+          "w": 5,
+          "h": 6
+        },
+        {
+          "col": 2,
+          "dx": -1,
+          "dy": -7,
+          "w": 5,
+          "h": 6
+        }
+      ]
+    },
+    "steam": {
+      "row": 2,
+      "attach": "vent",
+      "note": "Angry. Clouds roll up off the vent (Hellcat: hood scoop).",
+      "frames": [
+        {
+          "col": 0,
+          "dx": -3,
+          "dy": -4,
+          "w": 7,
+          "h": 5
+        },
+        {
+          "col": 1,
+          "dx": -2,
+          "dy": -9,
+          "w": 9,
+          "h": 10
+        },
+        {
+          "col": 2,
+          "dx": -4,
+          "dy": -10,
+          "w": 8,
+          "h": 11
+        }
+      ]
+    },
+    "alert": {
+      "row": 3,
+      "attach": "alert",
+      "note": "Surprised / home run. The ! pops up, then holds.",
+      "frames": [
+        {
+          "col": 0,
+          "dx": -2,
+          "dy": -7,
+          "w": 3,
+          "h": 7
+        },
+        {
+          "col": 1,
+          "dx": -2,
+          "dy": -9,
+          "w": 3,
+          "h": 7
+        }
+      ]
+    },
+    "ghost": {
+      "row": 4,
+      "attach": "crown",
+      "note": "Death. Rises out of the body at the attachment point.",
+      "frames": [
+        {
+          "col": 0,
+          "dx": -4,
+          "dy": -6,
+          "w": 9,
+          "h": 7
+        },
+        {
+          "col": 1,
+          "dx": -4,
+          "dy": -9,
+          "w": 9,
+          "h": 9
+        },
+        {
+          "col": 2,
+          "dx": -4,
+          "dy": -11,
+          "w": 9,
+          "h": 9
+        },
+        {
+          "col": 3,
+          "dx": -4,
+          "dy": -13,
+          "w": 9,
+          "h": 9
+        }
+      ]
+    }
+  }
+}
