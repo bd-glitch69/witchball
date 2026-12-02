@@ -1,7 +1,6 @@
 // Witchball offline: this build's files, kept on the device (tools/phone_build.ts)
-const CACHE = "witchball-91bf9ee431c9";
-const FILES = ["./","./assets/CanvasPool-C8TL04p2.js","./assets/RenderTargetSystem-Dvyqi79B.js","./assets/boxbat-Qc7eyedQ.js","./assets/browserAll-BdifkAA0.js","./assets/canvasUtils-30AujGy8.js","./assets/gate.worker-DH62cgOJ.js","./assets/getTexelRangeRects-j-NjzLRM.js","./assets/getTextureBatchBindGroup-DAd8pHX4.js","./assets/hub-D0Q8vr4e.css","./assets/hub-D2LuxhBX.js","./assets/init-qE6gwLMZ.js","./assets/main-DHKlxQnF.js","./assets/main-XSYOKZ1R.css","./assets/rolldown-runtime-XKyaHtl9.js","./assets/season.worker-CNEsp-4H.js","./assets/swm-sim-1.4.0-COSIaGZH.js","./assets/swm-sim-1.5.0-yVJTRcYn.js","./assets/swm-sim-1.6.0-DbaL9Ss7.js","./assets/swm-sim-1.7.0-pKpBBOFG.js","./assets/swm-sim-1.8.0-kvbU6N2g.js","./assets/swm-sim-1.8.1-BSWytDHG.js","./assets/webworkerAll-Dk1BD2mi.js","./familiar/animals/roster.json","./familiar/beach_girl/beach_girl.json","./familiar/beach_girl/beach_girl.png","./familiar/manticore/emotes.png","./familiar/manticore/idle.png","./familiar/manticore/manticore.json","./familiar/manticore/sleep.png","./familiar/manticore/surprised.png","./familiar/manticore/walk_side.png","./hub.html","./icon-180.png","./icon-192.png","./icon-512.png","./index.html","./manifest.webmanifest","./review.html"];
-const ONDEMAND = /^familiar\/animals\/.*\.png$/;
+const CACHE = "witchball-032a7d26c8c7";
+const FILES = ["./","./assets/CanvasPool-C8TL04p2.js","./assets/RenderTargetSystem-Dvyqi79B.js","./assets/boxbat-DCKee-N1.js","./assets/browserAll-OWcVsiqR.js","./assets/canvasUtils-30AujGy8.js","./assets/gate.worker-DH62cgOJ.js","./assets/getTexelRangeRects-j-NjzLRM.js","./assets/getTextureBatchBindGroup-DAd8pHX4.js","./assets/hub-Be1NQcYB.css","./assets/hub-BkpBolqW.js","./assets/init-B0LENO3U.js","./assets/main-DUQzCz2l.css","./assets/main-gsH9nKMg.js","./assets/rolldown-runtime-XKyaHtl9.js","./assets/season.worker-UglmVYi_.js","./assets/swm-sim-1.4.0-COSIaGZH.js","./assets/swm-sim-1.5.0-yVJTRcYn.js","./assets/swm-sim-1.6.0-DbaL9Ss7.js","./assets/swm-sim-1.7.0-pKpBBOFG.js","./assets/swm-sim-1.8.0-kvbU6N2g.js","./assets/swm-sim-1.8.1-BSWytDHG.js","./assets/webworkerAll-N1dhAURa.js","./hub.html","./icon-180.png","./icon-192.png","./icon-512.png","./index.html","./manifest.webmanifest","./review.html"];
 // every file is asked of the server afresh ("reload" goes past the browser's own cache: Pages lets a page be reused for
 // ten minutes, and a page of the build before, kept here, would ask for scripts this build no longer has). All or
 // nothing: one file that fails fails the install, and the build before stays in charge with its own files
@@ -12,10 +11,5 @@ self.addEventListener("activate", (e) => e.waitUntil(caches.keys().then((ks) => 
 // asked for with an Origin header the cached requests lacked, so a server's Vary must not split them)
 self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET" || new URL(e.request.url).origin !== location.origin) return;
-  e.respondWith(caches.match(e.request, { ignoreSearch: true, ignoreVary: true }).then((hit) => hit || fetch(e.request).then((r) => {
-    // a pet's sheet is kept once fetched, so that animal comes back offline
-    const path = new URL(e.request.url).pathname.slice(new URL(registration.scope).pathname.length);
-    if (r.ok && ONDEMAND.test(path)) { const copy = r.clone(); caches.open(CACHE).then((c) => c.put(e.request, copy)); }
-    return r;
-  })));
+  e.respondWith(caches.match(e.request, { ignoreSearch: true, ignoreVary: true }).then((hit) => hit || fetch(e.request)));
 });
