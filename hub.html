@@ -4,9 +4,14 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Witchball club hub</title>
-  <script type="module" crossorigin src="./assets/hub-UsCmJ0Dx.js"></script>
-  <link rel="modulepreload" crossorigin href="./assets/boxbat-BKZLbRuH.js">
+  <script>
+    // the app opening (the first page of this session): the logo stays a moment (src/splash.ts)
+    try { if (!sessionStorage.getItem("witchball-splash")) { sessionStorage.setItem("witchball-splash", "1"); document.documentElement.classList.add("launch"); } } catch { /* no storage: only a slow load shows it */ }
+  </script>
+  <script type="module" crossorigin src="./assets/hub-CQrLFMz0.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/splash-cE9c5NZC.js">
   <link rel="stylesheet" crossorigin href="./assets/hub-Be1NQcYB.css">
+  <link rel="stylesheet" crossorigin href="./assets/splash-CZvwqYZg.css">
 
   <link rel="manifest" href="./manifest.webmanifest" />
   <meta name="theme-color" content="#2c363d" />
@@ -18,6 +23,7 @@
   <script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("./sw.js"));</script>
 </head>
 <body>
+  <div id="splash" role="status"><div class="art"><img src="./splash/witchball.webp" alt="Witchball" fetchpriority="high" /><img class="glow" src="./splash/witchball.webp" alt="" aria-hidden="true" /></div><p>Loading…</p></div>
   <header id="bar">
     <div class="brand">Witchball</div>
     <div id="where"></div>
