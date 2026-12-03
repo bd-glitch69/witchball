@@ -1,6 +1,6 @@
 // Witchball offline: this build's files, kept on the device (tools/phone_build.ts)
-const CACHE = "witchball-da9775cae66b";
-const FILES = ["./","./assets/CanvasPool-C8TL04p2.js","./assets/RenderTargetSystem-Dvyqi79B.js","./assets/browserAll-XuYM_bJY.js","./assets/canvasUtils-30AujGy8.js","./assets/gate.worker-DH62cgOJ.js","./assets/getTexelRangeRects-j-NjzLRM.js","./assets/getTextureBatchBindGroup-DAd8pHX4.js","./assets/hub-Be1NQcYB.css","./assets/hub-C0UbhlKk.js","./assets/init-D1gGkv2S.js","./assets/main-DodAx-Ag.css","./assets/main-nhRb3QjL.js","./assets/rolldown-runtime-XKyaHtl9.js","./assets/season.worker-CK00MbiZ.js","./assets/splash-CZvwqYZg.css","./assets/splash-D_QP3JJm.js","./assets/swm-sim-1.4.0-COSIaGZH.js","./assets/swm-sim-1.5.0-yVJTRcYn.js","./assets/swm-sim-1.6.0-DbaL9Ss7.js","./assets/swm-sim-1.7.0-pKpBBOFG.js","./assets/swm-sim-1.8.0-kvbU6N2g.js","./assets/swm-sim-1.8.1-BSWytDHG.js","./assets/webworkerAll-B0r2rDyg.js","./french_terry/French-Terry-complete.png","./french_terry/French-Terry-frame-map.json","./french_terry/emotes.json","./french_terry/emotes.png","./ghost/ghost-frame-map.json","./ghost/ghost.png","./hub.html","./icon-180.png","./icon-192.png","./icon-512.png","./index.html","./manifest.webmanifest","./review.html","./splash/witchball.webp","./witch/witch-frame-map.json","./witch/witch.png"];
+const CACHE = "witchball-c2abb2d85f25";
+const FILES = ["./","./assets/CanvasPool-C8TL04p2.js","./assets/RenderTargetSystem-Dvyqi79B.js","./assets/browserAll-BsJIPXh4.js","./assets/canvasUtils-30AujGy8.js","./assets/gate.worker-DH62cgOJ.js","./assets/getTexelRangeRects-j-NjzLRM.js","./assets/getTextureBatchBindGroup-DAd8pHX4.js","./assets/hub-Be1NQcYB.css","./assets/hub-C0UbhlKk.js","./assets/init-YdmFdr6D.js","./assets/main-CHAFZ81z.js","./assets/main-vCbDsRYU.css","./assets/rolldown-runtime-XKyaHtl9.js","./assets/season.worker-CK00MbiZ.js","./assets/splash-CZvwqYZg.css","./assets/splash-D_QP3JJm.js","./assets/swm-sim-1.4.0-COSIaGZH.js","./assets/swm-sim-1.5.0-yVJTRcYn.js","./assets/swm-sim-1.6.0-DbaL9Ss7.js","./assets/swm-sim-1.7.0-pKpBBOFG.js","./assets/swm-sim-1.8.0-kvbU6N2g.js","./assets/swm-sim-1.8.1-BSWytDHG.js","./assets/webworkerAll-DRS7virA.js","./french_terry/French-Terry-complete.png","./french_terry/French-Terry-frame-map.json","./french_terry/emotes.json","./french_terry/emotes.png","./ghost/ghost-frame-map.json","./ghost/ghost.png","./hub.html","./icon-180.png","./icon-192.png","./icon-512.png","./index.html","./manifest.webmanifest","./review.html","./splash/witchball.webp","./witch/witch-frame-map.json","./witch/witch.png"];
 // every file is asked of the server afresh ("reload" goes past the browser's own cache: Pages lets a page be reused for
 // ten minutes, and a page of the build before, kept here, would ask for scripts this build no longer has). All or
 // nothing: one file that fails fails the install, and the build before stays in charge with its own files
@@ -25,7 +25,7 @@ self.addEventListener("activate", (e) => e.waitUntil((async () => {
 self.addEventListener("message", (e) => {
   const port = e.ports[0];
   if (!port) return;
-  if (e.data === "version") port.postMessage({ version: "da9775cae66b" });
+  if (e.data === "version") port.postMessage({ version: "c2abb2d85f25" });
   if (e.data === "take over") e.waitUntil((async () => {
     if ((await windows()).length > 1) return port.postMessage({ ok: false });
     port.postMessage({ ok: true });
