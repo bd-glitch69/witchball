@@ -4,15 +4,15 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Witchball viewer</title>
-  <script type="module" crossorigin src="./assets/boxbat-Y_VbW2al.js"></script>
+  <script type="module" crossorigin src="./assets/boxbat-BKZLbRuH.js"></script>
   <script type="module" crossorigin src="./assets/rolldown-runtime-XKyaHtl9.js"></script>
   <script type="module" crossorigin src="./assets/CanvasPool-C8TL04p2.js"></script>
   <script type="module" crossorigin src="./assets/canvasUtils-30AujGy8.js"></script>
   <script type="module" crossorigin src="./assets/RenderTargetSystem-Dvyqi79B.js"></script>
   <script type="module" crossorigin src="./assets/getTextureBatchBindGroup-DAd8pHX4.js"></script>
   <script type="module" crossorigin src="./assets/getTexelRangeRects-j-NjzLRM.js"></script>
-  <script type="module" crossorigin src="./assets/main-B5iEUWBW.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/main-Dv9iETDC.css">
+  <script type="module" crossorigin src="./assets/main-CYbvH21J.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/main-Bc9uIc0l.css">
 
   <link rel="manifest" href="./manifest.webmanifest" />
   <meta name="theme-color" content="#2c363d" />
@@ -23,16 +23,11 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("./sw.js"));</script>
 </head>
-<body>
+<body class="match">
   <!-- the match screen of a career game: who, where, and which game of the series; the demo's park, seed and Load are on
        review.html -->
-  <header id="bar">
-    <a class="to-hub" href="./hub.html" title="Back to your club's hub">← <span class="wide">Back to the hub</span><span class="narrow">Hub</span></a>
-    <div class="brand">Witchball</div>
-    <div id="matchup"></div>
-    <button type="button" id="ctl-toggle" class="ctl-btn" aria-controls="cbar" aria-expanded="true" title="Show or hide the playback controls under the field (C); they tuck away by themselves while the game plays">Controls</button>
-    <button type="button" id="open-lineups" class="lineups-btn" title="Both clubs' lineups, benches and bullpens (L); the game waits where it is">Lineups</button>
-  </header>
+  <!-- as tall as the window with a phone browser's bars out (main.ts fitScreen) -->
+  <div id="fold" aria-hidden="true"></div>
   <main>
     <section id="stage">
       <div id="screen">
@@ -62,16 +57,31 @@
         <div id="banner" hidden><div class="big"></div><div class="small"></div></div>
         <div id="casts" hidden aria-live="polite"></div>
         <div id="zone" hidden></div>
+        <!-- a wide screen: the newest two lines of the commentary, under the catcher's view (main.ts updateHud) -->
+        <div id="caption" aria-live="polite"><div class="c1"></div><div class="c2"></div></div>
       </div>
-      <!-- the commentary under the field, one feed (the author, 28 November 2026): the plate appearance, then its calls
-           newest first, in a box of one height so the field and the controls never move; Pitch by the heading -->
+    </section>
+    <aside id="side">
+      <header id="bar">
+        <a class="to-hub" href="./hub.html" title="Back to your club's hub">← <span class="wide">Back to the hub</span><span class="narrow">Hub</span></a>
+        <div id="matchup"></div>
+        <button type="button" id="ctl-toggle" class="ctl-btn" aria-controls="cbar" aria-expanded="true" title="Show or hide the playback controls (C); they tuck away by themselves while the game plays">Controls</button>
+        <button type="button" id="open-lineups" class="lineups-btn" title="Both clubs' lineups, benches and bullpens (L); the game waits where it is">Lineups</button>
+      </header>
+      <!-- the commentary, one feed (the author, 28 November 2026): the plate appearance, then its calls newest first, in a
+           box of one height so nothing round it moves; Pitch by the heading -->
       <section id="now" aria-live="polite">
         <div id="now-top"><h2 id="now-head"></h2>
         <button type="button" id="pitch" hidden title="Play the next pitch and everything that follows from it (space)">Pitch ▸</button></div>
         <div id="now-who"></div>
         <ol id="now-lines"></ol>
       </section>
-      <!-- beneath the field. A wide screen shows every control at once; a phone shows one row (play / pause, replay, speed,
+      <section id="pbp-wrap">
+        <h3>Play-by-play</h3>
+        <div id="pbp"></div>
+      </section>
+      <!-- the playback controls, under the play-by-play (a phone: a sheet at the foot of the
+           screen). A wide screen shows every control at once; a phone shows one row (play / pause, replay, speed,
            and the two menus) and opens View or Plays below it: .view and .nav mark what each menu holds, .d and .p the
            wide-screen and the phone wording of a label (style.css) -->
       <div id="cbar">
@@ -100,12 +110,6 @@
         <label id="l-pitchmode" class="view" title="Pitch by pitch: the game waits before each pitch; Pitch (or space) plays it and everything that follows from it"><input type="checkbox" id="pitchmode" /> <span class="d">pitch by pitch</span><span class="p">Pitch by pitch: wait before each pitch</span></label>
       </div>
       </div>
-    </section>
-    <aside id="side">
-      <section id="pbp-wrap">
-        <h3>Play-by-play</h3>
-        <div id="pbp"></div>
-      </section>
       <details id="details">
         <summary>Engine details</summary>
         <div id="version"></div>
