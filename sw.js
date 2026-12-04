@@ -1,6 +1,10 @@
 // Witchball offline: this build's files, kept on the device (tools/phone_build.ts)
-const CACHE = "witchball-84fc94aaa92e";
-const FILES = ["./","./assets/CanvasPool-C8TL04p2.js","./assets/RenderTargetSystem-Dvyqi79B.js","./assets/browserAll-DH-aSrnH.js","./assets/canvasUtils-30AujGy8.js","./assets/gate.worker-DH62cgOJ.js","./assets/getTexelRangeRects-j-NjzLRM.js","./assets/getTextureBatchBindGroup-DAd8pHX4.js","./assets/hub-Csw0fz_e.js","./assets/hub-DnX2LYlx.css","./assets/init-61qzgm1j.js","./assets/main-BaK4fu07.css","./assets/main-D_ARqgNG.js","./assets/mood-CGhMKhcr.css","./assets/rolldown-runtime-XKyaHtl9.js","./assets/season.worker-CK00MbiZ.js","./assets/storm-CVZuyijc.js","./assets/swm-sim-1.4.0-COSIaGZH.js","./assets/swm-sim-1.5.0-yVJTRcYn.js","./assets/swm-sim-1.6.0-DbaL9Ss7.js","./assets/swm-sim-1.7.0-pKpBBOFG.js","./assets/swm-sim-1.8.0-kvbU6N2g.js","./assets/swm-sim-1.8.1-BSWytDHG.js","./assets/webworkerAll-DBhEnL0L.js","./french_terry/French-Terry-complete.png","./french_terry/French-Terry-frame-map.json","./french_terry/emotes.json","./french_terry/emotes.png","./ghost/ghost-frame-map.json","./ghost/ghost.png","./hub.html","./icon-180.png","./icon-192.png","./icon-512.png","./index.html","./manifest.webmanifest","./review.html","./splash/witchball.webp","./witch/witch-frame-map.json","./witch/witch.png"];
+const CACHE = "witchball-8ee52df7fa37";
+const FILES = ["./","./assets/CanvasPool-C8TL04p2.js","./assets/RenderTargetSystem-Dvyqi79B.js","./assets/browserAll-DH-aSrnH.js","./assets/canvasUtils-30AujGy8.js","./assets/gate.worker-DH62cgOJ.js","./assets/getTexelRangeRects-j-NjzLRM.js","./assets/getTextureBatchBindGroup-DAd8pHX4.js","./assets/hub-DtokljYC.js","./assets/hub-vaPV2UKx.css","./assets/init-61qzgm1j.js","./assets/libraryui-DcfDzCft.js","./assets/main-BaK4fu07.css","./assets/main-D_ARqgNG.js","./assets/mood-CGhMKhcr.css","./assets/rolldown-runtime-XKyaHtl9.js","./assets/season.worker-CK00MbiZ.js","./assets/storm-CVZuyijc.js","./assets/swm-sim-1.4.0-COSIaGZH.js","./assets/swm-sim-1.5.0-yVJTRcYn.js","./assets/swm-sim-1.6.0-DbaL9Ss7.js","./assets/swm-sim-1.7.0-pKpBBOFG.js","./assets/swm-sim-1.8.0-kvbU6N2g.js","./assets/swm-sim-1.8.1-BSWytDHG.js","./assets/webworkerAll-DBhEnL0L.js","./french_terry/French-Terry-complete.png","./french_terry/French-Terry-frame-map.json","./french_terry/emotes.json","./french_terry/emotes.png","./ghost/ghost-frame-map.json","./ghost/ghost.png","./hub.html","./icon-180.png","./icon-192.png","./icon-512.png","./index.html","./library/sunday.2e74cd0459.json","./manifest.webmanifest","./review.html","./splash/witchball.webp","./witch/witch-frame-map.json","./witch/witch.png"];
+// the Library's books: kept as they are opened, whichever build opened them (a book's name changes with its text), and a
+// build that no longer has one lets it go
+const LIBRARY = "library-books";
+const BOOKS = ["./library/books/capital-outlay.0a2ccaf072.json","./library/books/forgotten-claw.4c243e16e7.json","./library/books/inevitability.7758d274ea.json","./library/books/not-offered.3a1d97aaaf.json","./library/books/one-buck-velvet.fbade2b684.json","./library/books/plough-and-net.be30b95f68.json"];
 // every file is asked of the server afresh ("reload" goes past the browser's own cache: Pages lets a page be reused for
 // ten minutes, and a page of the build before, kept here, would ask for scripts this build no longer has). All or
 // nothing: one file that fails fails the install, and the build before stays in charge with its own files
@@ -19,13 +23,15 @@ self.addEventListener("activate", (e) => e.waitUntil((async () => {
   let keep = null;
   for (const k of old.slice().reverse()) if (!keep && (await (await caches.open(k)).keys()).length) keep = k;
   await Promise.all(old.filter((k) => k !== keep).map((k) => caches.delete(k)));
+  const shelf = await caches.open(LIBRARY), mine = new Set(BOOKS.map((f) => new URL(f, self.registration.scope).href));
+  await Promise.all((await shelf.keys()).filter((r) => !mine.has(r.url)).map((r) => shelf.delete(r)));
 })()));
 // the hub's Update (apps/viewer/src/update.ts): which build this is, and a waiting build told to take over now. It refuses
 // while another page of the game is open, whose own build's files would go from under it
 self.addEventListener("message", (e) => {
   const port = e.ports[0];
   if (!port) return;
-  if (e.data === "version") port.postMessage({ version: "84fc94aaa92e" });
+  if (e.data === "version") port.postMessage({ version: "8ee52df7fa37" });
   if (e.data === "take over") e.waitUntil((async () => {
     if ((await windows()).length > 1) return port.postMessage({ ok: false });
     port.postMessage({ ok: true });
@@ -37,6 +43,16 @@ self.addEventListener("message", (e) => {
 self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET" || new URL(e.request.url).origin !== location.origin) return;
   const how = { ignoreSearch: true, ignoreVary: true };
+  if (e.request.url.includes("/library/books/")) {
+    e.respondWith(caches.open(LIBRARY).then(async (c) => {
+      const hit = await c.match(e.request, how);
+      if (hit) return hit;
+      const got = await fetch(e.request);
+      if (got.ok) e.waitUntil(c.put(e.request, got.clone()).catch(() => { /* no room: read while online */ }));
+      return got;
+    }));
+    return;
+  }
   // this build's own first; then the one before (its page still open)
   e.respondWith(caches.open(CACHE).then((c) => c.match(e.request, how)).then((hit) => hit || caches.match(e.request, how)).then((hit) => hit || fetch(e.request)));
 });
