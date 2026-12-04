@@ -1,6 +1,6 @@
 // Witchball offline: this build's files, kept on the device (tools/phone_build.ts)
-const CACHE = "witchball-68a75d8e2dde";
-const FILES = ["./","./assets/CanvasPool-C8TL04p2.js","./assets/RenderTargetSystem-Dvyqi79B.js","./assets/browserAll-BOg1vCZL.js","./assets/canvasUtils-30AujGy8.js","./assets/gate.worker-DH62cgOJ.js","./assets/getTexelRangeRects-j-NjzLRM.js","./assets/getTextureBatchBindGroup-DAd8pHX4.js","./assets/hub-D6mM6L43.js","./assets/hub-DbsVss0f.css","./assets/init-DT211WvP.js","./assets/libraryui-Qyd_Q5k4.js","./assets/main-BaK4fu07.css","./assets/main-Dpg7ROeI.js","./assets/mood-CGhMKhcr.css","./assets/rolldown-runtime-XKyaHtl9.js","./assets/season.worker-DwPRUOx7.js","./assets/storm-v-m9P2_B.js","./assets/swm-sim-1.4.0-COSIaGZH.js","./assets/swm-sim-1.5.0-yVJTRcYn.js","./assets/swm-sim-1.6.0-DbaL9Ss7.js","./assets/swm-sim-1.7.0-pKpBBOFG.js","./assets/swm-sim-1.8.0-kvbU6N2g.js","./assets/swm-sim-1.8.1-BSWytDHG.js","./assets/webworkerAll-CnZyyrL6.js","./french_terry/French-Terry-complete.png","./french_terry/French-Terry-frame-map.json","./french_terry/emotes.json","./french_terry/emotes.png","./ghost/ghost-frame-map.json","./ghost/ghost.png","./hub.html","./icon-180.png","./icon-192.png","./icon-512.png","./index.html","./library/sunday.2e74cd0459.json","./manifest.webmanifest","./review.html","./splash/witchball.webp","./witch/witch-frame-map.json","./witch/witch.png"];
+const CACHE = "witchball-77714512ec6e";
+const FILES = ["./","./assets/CanvasPool-C8TL04p2.js","./assets/RenderTargetSystem-Dvyqi79B.js","./assets/browserAll-ueZxaV89.js","./assets/canvasUtils-30AujGy8.js","./assets/gate.worker-DH62cgOJ.js","./assets/getTexelRangeRects-j-NjzLRM.js","./assets/getTextureBatchBindGroup-DAd8pHX4.js","./assets/hub-BBP3Sqm-.js","./assets/hub-CilHskKj.css","./assets/init-q_gYra6-.js","./assets/libraryui-DWAw1Yht.js","./assets/main-HbXJYQAh.css","./assets/main-UhaQNueg.js","./assets/mood-FkrW43Eg.css","./assets/rolldown-runtime-XKyaHtl9.js","./assets/season.worker-DwPRUOx7.js","./assets/storm-B4q3Li8A.js","./assets/swm-sim-1.4.0-COSIaGZH.js","./assets/swm-sim-1.5.0-yVJTRcYn.js","./assets/swm-sim-1.6.0-DbaL9Ss7.js","./assets/swm-sim-1.7.0-pKpBBOFG.js","./assets/swm-sim-1.8.0-kvbU6N2g.js","./assets/swm-sim-1.8.1-BSWytDHG.js","./assets/webworkerAll-DzwS17Zw.js","./french_terry/French-Terry-complete.png","./french_terry/French-Terry-frame-map.json","./french_terry/emotes.json","./french_terry/emotes.png","./ghost/ghost-frame-map.json","./ghost/ghost.png","./hub.html","./icon-180.png","./icon-192.png","./icon-512.png","./index.html","./library/sunday.2e74cd0459.json","./manifest.webmanifest","./review.html","./splash/witchball.webp","./witch/witch-frame-map.json","./witch/witch.png"];
 // the Library's books: kept as they are opened, whichever build opened them (a book's name changes with its text), and a
 // build that no longer has one lets it go
 const LIBRARY = "library-books";
@@ -31,7 +31,7 @@ self.addEventListener("activate", (e) => e.waitUntil((async () => {
 self.addEventListener("message", (e) => {
   const port = e.ports[0];
   if (!port) return;
-  if (e.data === "version") port.postMessage({ version: "68a75d8e2dde" });
+  if (e.data === "version") port.postMessage({ version: "77714512ec6e" });
   if (e.data === "take over") e.waitUntil((async () => {
     if ((await windows()).length > 1) return port.postMessage({ ok: false });
     port.postMessage({ ok: true });

@@ -8,10 +8,10 @@
     // the app opening (the first page of this session): the logo stays a moment (src/splash.ts)
     try { if (!sessionStorage.getItem("witchball-splash")) { sessionStorage.setItem("witchball-splash", "1"); document.documentElement.classList.add("launch"); } } catch { /* no storage: only a slow load shows it */ }
   </script>
-  <script type="module" crossorigin src="./assets/hub-D6mM6L43.js"></script>
-  <link rel="modulepreload" crossorigin href="./assets/storm-v-m9P2_B.js">
-  <link rel="stylesheet" crossorigin href="./assets/hub-DbsVss0f.css">
-  <link rel="stylesheet" crossorigin href="./assets/mood-CGhMKhcr.css">
+  <script type="module" crossorigin src="./assets/hub-BBP3Sqm-.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/storm-B4q3Li8A.js">
+  <link rel="stylesheet" crossorigin href="./assets/hub-CilHskKj.css">
+  <link rel="stylesheet" crossorigin href="./assets/mood-FkrW43Eg.css">
 
   <link rel="manifest" href="./manifest.webmanifest" />
   <meta name="theme-color" content="#000000" />
@@ -31,12 +31,16 @@
       <label><span>world</span> <input id="seed" size="10" aria-label="world seed" /></label>
       <button type="submit">New world</button>
     </form>
+    <!-- the lineup card within reach wherever the page is scrolled (hub.ts quickLineup): in the bar on a wide screen once the
+         club's own row of buttons is out of sight; on a phone a button at the foot of the screen, under the thumb -->
+    <button type="button" id="bar-lineup" class="primary quick-lineup" title="Your lineup card">Lineup card</button>
     <div class="tools filetools">
       <button type="button" id="save-file" hidden>Save</button>
       <button type="button" id="load-file">Load</button>
       <button type="button" id="main-menu" hidden>Main menu</button>
     </div>
   </header>
+  <button type="button" id="fab-lineup" class="primary quick-lineup" title="Your lineup card" aria-label="Lineup card">Lineup</button>
   <main id="app"><p class="dim pad">Drawing the world…</p></main>
   <dialog id="club" aria-labelledby="club-name"></dialog>
 </body>
