@@ -8,19 +8,29 @@
     // the app opening (the first page of this session): the logo stays a moment (src/splash.ts)
     try { if (!sessionStorage.getItem("witchball-splash")) { sessionStorage.setItem("witchball-splash", "1"); document.documentElement.classList.add("launch"); } } catch { /* no storage: only a slow load shows it */ }
   </script>
-  <script type="module" crossorigin src="./assets/hub-BBP3Sqm-.js"></script>
-  <link rel="modulepreload" crossorigin href="./assets/storm-B4q3Li8A.js">
-  <link rel="stylesheet" crossorigin href="./assets/hub-CilHskKj.css">
+  <script type="module" crossorigin src="./assets/hub-CnN69N8_.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/storm-DDrHiWb0.js">
+  <link rel="stylesheet" crossorigin href="./assets/hub-DTHxdW-2.css">
   <link rel="stylesheet" crossorigin href="./assets/mood-FkrW43Eg.css">
 
   <link rel="manifest" href="./manifest.webmanifest" />
   <meta name="theme-color" content="#000000" />
   <link rel="apple-touch-icon" href="./icon-180.png" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Witchball" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("./sw.js"));</script>
+  <meta name="swm-release" content="Alpha 0.2 preview" />
+  <meta name="swm-build" content="2606b33dbcd5" />
+  <script>addEventListener("DOMContentLoaded", () => {
+    const text = "Witchball Alpha 0.2 preview · build 2606b33dbcd5";
+    const sp = document.getElementById("splash");
+    if (sp) { const v = document.createElement("span"); v.className = "ver"; v.textContent = text; v.style.cssText = "position:absolute;left:0;right:0;bottom:max(3vh,calc(env(safe-area-inset-bottom) + 6px));text-align:center;color:#5f5c56;font:11px/1.4 system-ui,sans-serif;letter-spacing:.06em"; sp.appendChild(v); }
+    const app = document.getElementById("app");
+    if (app && document.getElementById("bar")) { const f = document.createElement("footer"); f.className = "app-version"; f.textContent = text; f.style.cssText = "text-align:center;color:#6f6a60;font:12px/1.4 system-ui,sans-serif;padding:18px 12px calc(84px + env(safe-area-inset-bottom))"; app.after(f); }
+  });</script>
 </head>
 <body>
   <div id="splash" role="status"><div class="art"><img src="./splash/witchball.webp" alt="Witchball" fetchpriority="high" /><img class="glow" src="./splash/witchball.webp" alt="" aria-hidden="true" /><img class="mirror" src="./splash/witchball.webp" alt="" aria-hidden="true" /></div><svg width="0" height="0" aria-hidden="true"><filter id="ripple"><feTurbulence type="fractalNoise" baseFrequency=".006 .07" numOctaves="2" seed="7" /><feDisplacementMap in="SourceGraphic" scale="22" xChannelSelector="R" yChannelSelector="G" /></filter></svg><p>Loading…</p></div>
