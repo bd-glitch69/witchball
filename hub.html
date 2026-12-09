@@ -8,9 +8,9 @@
     // the app opening (the first page of this session): the logo stays a moment (src/splash.ts)
     try { if (!sessionStorage.getItem("witchball-splash")) { sessionStorage.setItem("witchball-splash", "1"); document.documentElement.classList.add("launch"); } } catch { /* no storage: only a slow load shows it */ }
   </script>
-  <script type="module" crossorigin src="./assets/hub-CDpBBb4y.js"></script>
-  <link rel="modulepreload" crossorigin href="./assets/storm-DDrHiWb0.js">
-  <link rel="stylesheet" crossorigin href="./assets/hub-XTKQ1BaU.css">
+  <script type="module" crossorigin src="./assets/hub-GBmPOftT.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/storm-B5XrBXt4.js">
+  <link rel="stylesheet" crossorigin href="./assets/hub-CbN91e7N.css">
   <link rel="stylesheet" crossorigin href="./assets/mood-FkrW43Eg.css">
 
   <link rel="manifest" href="./manifest.webmanifest" />
@@ -22,10 +22,10 @@
   <meta name="apple-mobile-web-app-title" content="Witchball" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("./sw.js"));</script>
-  <meta name="swm-release" content="Alpha 0.2 preview" />
-  <meta name="swm-build" content="e230f2d8def2" />
+  <meta name="swm-release" content="Alpha 0.2" />
+  <meta name="swm-build" content="ff05fe7f24b7" />
   <script>addEventListener("DOMContentLoaded", () => {
-    const text = "Witchball Alpha 0.2 preview · build e230f2d8def2";
+    const text = "Witchball Alpha 0.2 · build ff05fe7f24b7";
     const sp = document.getElementById("splash");
     if (sp) { const v = document.createElement("span"); v.className = "ver"; v.textContent = text; v.style.cssText = "position:absolute;left:0;right:0;bottom:max(3vh,calc(env(safe-area-inset-bottom) + 6px));text-align:center;color:#5f5c56;font:11px/1.4 system-ui,sans-serif;letter-spacing:.06em"; sp.appendChild(v); }
     const app = document.getElementById("app");
