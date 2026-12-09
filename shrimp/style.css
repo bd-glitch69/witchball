@@ -56,6 +56,9 @@ body.embed main { padding-top: 8px; }
 .occ .o1 { font: 900 clamp(18px, 5.2vw, 44px) "Arial Black", Impact, sans-serif; color: #ffe08a; letter-spacing: 3px; text-shadow: 0 0 18px rgba(255,190,80,0.9), 0 4px 0 #5b2a1a; }
 .occ .o2 { font: italic clamp(13px, 2.8vw, 20px) Georgia, serif; color: #fff3cf; text-shadow: 0 2px 6px #000; }
 .occ.final .o1 { font-size: clamp(22px, 6.6vw, 58px); color: #fff1b0; }
+/* UX-006 (December 2026): an upright phone letterboxes the tank in the middle of the stage, so 18% put the title over the clock
+   and the corners: there it sits lower, in one line, smaller and less spaced */
+@media (max-aspect-ratio: 1/1) { .occ { top: 38%; padding: 0 8px; } .occ .o1 { font-size: clamp(13px, 4.4vw, 44px); letter-spacing: 1px; } .occ.final .o1 { font-size: clamp(15px, 5.2vw, 58px); } .occ .o2 { font-size: clamp(12px, 3.4vw, 20px); } }
 @keyframes occ { 0% { opacity: 0; transform: scale(1.6); } 12% { opacity: 1; transform: scale(1); } 75% { opacity: 1; } 100% { opacity: 0; transform: translateY(-30px); } }
 
 /* Inside the hub: the tank as large as its frame allows, whole; the booth beside it only on a wide frame. */
