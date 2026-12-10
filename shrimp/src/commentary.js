@@ -19,6 +19,12 @@ const MOVE_NAMES = {
   charge: ['charge', 'ram'],
   grab: ['grab'],
   pounce: ['pounce', 'leap'],
+  // Moves v1.
+  cutter: ['cutter', 'small claw', 'snippers'],
+  sweep: ['tail-whip', 'sweep'],
+  swarm: ['swarm'],
+  poke: ['eyestalk poke'], yank: ['antenna yank'], legpull: ['leg pull'], latehit: ['late hit', 'cheap shot'],
+  spike: ['spike'],
 };
 
 const REGION_LINES = {
@@ -179,6 +185,55 @@ const LINES = {
   decision: { pbp: ['That is the bell! We go to the judges\' cards...'] },
   decisionWin: { pbp: ['...and your winner, by {METHOD}: {A}!'], col: ['The judges got that right, for once.', 'I had it closer than that. But I always do.'] },
   draw: { pbp: ['...and the judges cannot separate them. A draw!'], col: ['Nobody goes in the pot tonight.'] },
+  // Moves v1 (SHRIMP_MOVES.md): only bouts with the new moves ever raise these events.
+  hammerspin: { pbp: ['{A} has {B} by the TAIL! Round it goes!', 'By the tail! {A} is winding up the Hammer Throw!', '{A} grabs the tail end and starts to spin. Oh, this is going to be a long way.'], col: ['Hold the tail, trust the hips. My uncle threw a bishop like that.'] },
+  hammer: { pbp: ['AND AWAY GOES {B}! The Hammer Throw from {A}!', '{A} lets go and {B} is sailing over the whole basin!', 'What a release from {A}! {B} is still going!'], col: ['That one needs a stamp and a postcode.', 'Somebody measure that. Somebody please measure that.', 'I have seen shorter ferry crossings.'] },
+  susanspin: { pbp: ['{A} is not stopping! Round and round and round...', 'The Lazy Susan! {A} just keeps on turning!', 'Still spinning! {A} has {B} going round like a dinner tray!'], col: ['I am going to be sick, and I am only watching.', 'This is how my mother served the Christmas sprouts.'] },
+  susan: { pbp: ['{A} finally lets go and {B} goes off like a spinning top!', 'Out of the Lazy Susan flies {B}!'], col: ['They will both be seeing double till Thursday.'] },
+  susanfall: { pbp: ['And {A} has fallen over! Too dizzy to stand!', '{A} lets go... and topples over! The room is still spinning!'], col: ['Serves it right. That is what you get for showing off.', 'The thrower always pays for that one.'] },
+  powerbomb: { pbp: ['{A} lifts {B} right up overhead...', '{A} has {B} up over the head! Powerbomb coming!', 'Up goes {B}, held high by {A}!'] },
+  pbhang: { pbp: ['...and holds it there...', 'Hanging there... hanging there...'] },
+  powerbombhit: { pbp: ['POWERBOMB! {A} drives {B} into the sand!', 'DOWN IT COMES! A powerbomb from {A}!', 'Into the seabed! {A} powerbombs {B}!'], col: ['That one went through the gravel and out the other side.', 'You could see the sand jump from the back row.', 'There is a {SB}-shaped hole in the floor now, Percival.'] },
+  chainstart: { pbp: ['{A} hooks {B} for the suplex...'] },
+  chain2: { pbp: ['AND ANOTHER! {A} rolls straight into a second suplex!', 'Again! {A} is not letting go!', 'A second one! The suplex chain from {A}!'], col: ['Rolling suplexes. In the basin. I need a sit down.'] },
+  chain3: { pbp: ['THREE! THREE SUPLEXES! {A} has done the full chain!', 'And a THIRD! {A} completes the chain! Unbelievable!', 'The full set! Three suplexes from {A}!'], col: ['You may never see that again. I may never see anything again.', 'That is a once-in-a-season thing, Percival.', 'Three. On the bounce. I am writing to the Commission.'] },
+  chainbreak: { pbp: ['{A} breaks out of the chain!', 'Not this time! {A} wriggles out before the next one!', '{A} has had enough of that and breaks free!'], col: ['Smart. You do not stay for the third.', 'The second one is where you leave.'] },
+  chainflip: { pbp: ['{A} tail-flips right out of the suplex chain!'] },
+  bowlspin: { pbp: ['{A} has {B} curled up like a ball...', '{B} is rolled up tight in the claws of {A}...'] },
+  bowl: { pbp: ['{A} BOWLS {B} down the lane!', 'The Bowling Ball! {B} is rolling along the sand!', 'Underarm from {A} and {B} goes bouncing away!'], col: ['Strike!', 'Mind the gutter.', 'That is a shrimp, not a skittle. Nobody told {A}.'] },
+  breach: { pbp: ['OUT OF THE WATER! {B} has left the basin altogether!', '{B} BREACHES! Up into the open air!', '{B} is out of the water and still going up!'], col: ['I have not seen one of those leave the water since the Hocking Final.', 'Look out above!', 'That is no longer boxing, that is aviation.'] },
+  splashdown: { pbp: ['And {A} comes back down with a SPLASH!', 'Splashdown! {A} is back in the water!', 'Down comes {A}! The front row is soaked!'], col: ['The front row paid extra for that.', 'Nobody in the first two rows is dry now.'] },
+  juggle2: { pbp: ['{A} keeps {B} up there!', 'Another one in the air from {A}!', '{B} has not come down yet!'] },
+  juggle3: { pbp: ['STILL UP THERE! {A} will not let {B} land!', 'And again! {B} is being kept in the air like a balloon at a fete!', '{A} is JUGGLING {B}!'], col: ['Somebody stop this. No, do not stop this.', 'I have seen seals do less with a ball.'] },
+  juggle4: { pbp: ['THIS IS ABSURD! {B} HAS NOT TOUCHED THE SAND IN AGES!', 'I HAVE NEVER SEEN ANYTHING LIKE IT! {A} IS STILL GOING!', 'UP! AND UP! AND UP AGAIN! {A}!'], col: ['I am standing. I am on my chair. I am seventy-three.', 'Write it down. Somebody write all of this down.', 'They will name a pub after this.'] },
+  spikewind: { pbp: ['{A} is up above {B}...', '{A} gets over the top of {B}...'] },
+  spike: { pbp: ['SPIKED! {A} drives {B} straight down into the sand!', 'THE SEABED SPIKE from {A}!', 'Down from the heavens! {A} spikes {B} into the seabed!'], col: ['Straight down. No forwarding address.', 'That is a volleyball move, Percival. In a fish fight.', 'You could plant potatoes in that hole.'] },
+  cannon: { pbp: ['{A} is heading for the surface... {A} is OUT of the water!', 'The CANNONBALL! {A} leaps clean out of the basin!', 'Up goes {A}, out of the water and into the sky!'], col: ['Here it comes. Brace, {B}.', 'Every shrimp dreams of that one.'] },
+  cannondive: { pbp: ['And down {A} comes, straight at {B}!', 'Back in the water and diving at {B}!'] },
+  cannonhit: { pbp: ['DIRECT HIT! The cannonball lands right on {B}!', 'BOOM! {A} comes down on {B} like a sack of anchors!', 'Bullseye! The cannonball from {A}!'], col: ['From that height, even a shrimp hurts.', 'They should charge for those seats.'] },
+  glassflop: { pbp: ['SPLAT! {B} hits the glass out of the water and slides down it like a wet kipper!', '{B} smacks into the glass up in the open air... and flops!', 'Off the glass! {B} peels off it and drops back in!'], col: ['Like a bird into a conservatory window.', 'That will leave a mark on the glass. And on {B}.', 'Somebody wipe that pane.'] },
+  feint: { pbp: ['{A} shows the big one... and {B} bites!', 'Dummy! {A} sold that one and {B} bought it!', 'The feint from {A}! {B} went for it hook, line and sinker!'], col: ['Oldest trick in the bucket.', 'You have to sell it with the eyes, Percival. All eight of them.'] },
+  feintmiss: { pbp: ['{A} fakes it, and comes in anyway.'] },
+  feintread: { pbp: ['{A} is not buying the feint from {B}.', 'Nothing doing. {A} saw that one coming a mile off.', '{B} shows it, and {A} just watches.'], col: ['Patience. You cannot feint a fighter who is not in a hurry.'] },
+  clawcatch: { pbp: ['CAUGHT IT! {A} catches the {M} in the claw!', 'The claw-catch from {A}! {B} is wide open!', '{A} plucks that {M} right out of the water!'], col: ['That is a lobster move. Whatever it is, that is a lobster move.', 'Timing. You either have it or you eat it.', 'Like catching a cricket ball with a pair of pliers.'] },
+  catchmiss: { pbp: ['{A} goes for the catch and gets it all wrong! Eats the lot!', 'Too {EARLY}! {A} reaches for it and takes it flush!', 'The catch is on... and missed! {A} wears it!'], col: ['That is the risk. That is always the risk.', 'Greedy.'] },
+  cutter: { pbp: ['Snip, snip, snip from {A}!', '{A} goes to the small claw. Little cuts.', 'The cutters from {A}! Death by a thousand snips!'], col: ['Like being nibbled by a stapler.', 'Those add up, Percival. They add up.'] },
+  swept: { pbp: ['SWEPT! {A} takes the legs right out from under {B}!', 'The tail-whip from {A}! {B} goes head over tail!', '{A} sweeps {B} clean off the sand!'], col: ['You cannot block what comes in at the ankles.', 'Ten legs and not one of them under it.'] },
+  sweptguard: { pbp: ['Under the guard! {A} sweeps {B} off the sand!'] },
+  swarm: { pbp: ['{A} SWARMS ALL OVER {B}!', 'Here comes the swarm! {A} is everywhere at once!', '{A} pours it on! Tiny jabs from every angle!'], col: ['It is like being mobbed by a tin of anchovies.', 'Finish it. Go on, finish it!'] },
+  // Moves v1, the dirty moves and the ref. The booth calls it whether the ref saw it or not.
+  dpoke: { pbp: ['Oh, that is filthy! {A} has gone for the eyestalk!', 'A claw in the eye from {A}! {B} cannot see a thing!', 'Right in the eyestalk! {A} has poked {B} in the eye!'], col: ['Eyes on stalks, Percival, they are right there for the taking. Still. Disgusting.', 'That stalk will be pointing the wrong way for a week.'] },
+  dyank: { pbp: ['{A} has {B} by the antenna and is hauling it toward the line!', 'An antenna yank from {A}! {B} is dragged off balance!', 'By the feelers! {A} yanks {B} by the antenna!'], col: ['You do not grab a fellow by the whiskers. You just do not.', 'Pulled by the feelers like a dog on a lead.'] },
+  dleg: { pbp: ['{A} has pulled a leg! {B} goes over!', 'Down at the legs! {A} trips {B} with a sly little tug!', '{A} grabs a leg and {B} topples!'], col: ['Ten legs, and that one was not even holding anything up.', 'Schoolyard stuff. Effective schoolyard stuff.'] },
+  dlate: { pbp: ['LATE! {A} hits {B} well after it should have stopped!', 'A cheap shot from {A}, and {B} was barely up!', 'Oh, that was LATE from {A}!'], col: ['The break was called. Everybody heard it. Everybody but {A}.', 'You do not hit a fighter getting up. There is a code. Somewhere.'] },
+  dholdon: { pbp: ['The ref has called the break and {A} is still squeezing!', '{A} will not let go! The ref wants them apart and {A} hangs on!', 'Break means break, {A}! Still hanging on!'], col: ['Holding on like a limpet with a grudge.', 'Deaf. Suddenly, conveniently deaf.'] },
+  refmissed: { pbp: ['And the ref missed it!', 'The ref did not see that. Somehow.', 'Nothing from the ref. Nothing!'], col: ['The whole tank saw it. The crowd saw it. My aunt saw it and she is at home.', 'Stripes, Percival. All those stripes and not one eye between them.', 'The fish was looking at the sand. Of course it was.'] },
+  refwarn: { pbp: ['The ref is in! A warning for {A}!', 'The striped fish swims in and wags a fin at {A}. That is a warning.', 'A warning for {A}. One more and it costs.'], col: ['A finger wagged. Or a fin. Close enough.', 'That is the friendly one. There will not be another friendly one.'] },
+  refdeduct: { pbp: ['That is a point off! The ref takes a point from {A}!', 'The ref has seen enough. A point deducted from {A}!', 'Point deduction! {A} will pay for that on the cards!'], col: ['That could decide it, Percival. That could decide everything.', 'Cheating is only clever if it pays. That one did not.'] },
+  refdeductB: { pbp: ['Straight to a deduction! That was too blatant for a warning! {A} loses a point!'], col: ['No warning for that. No warning deserved.'] },
+  refdq: { pbp: ['THAT IS IT! {A} IS DISQUALIFIED! The ref has thrown {A} out!', 'DISQUALIFIED! The ref waves it off! {A} is out and {B} wins it!', 'It is over! {A} has been disqualified!'], col: ['Warned, docked, and now gone. Nobody can say there was no warning.', 'You can only push the stripes so far.', 'A shameful way to lose. A thrilling way to watch.'] },
+  dqwin: { pbp: ['{A} wins by disqualification.'], col: ['Not how anyone wants to win. But a win is a win.'] },
+  upset: { pbp: ['THE SHRIMP HAS THROWN THE LOBSTER! {A} has thrown {B}! That is the upset of the night!', 'I do not believe it! {A}, the shrimp, has thrown {B}, the lobster!', 'A SHRIMP THROWING A LOBSTER! You will never see that again! {A}!'], col: ['Somebody fetch my pills.', 'That is the upset of the night. Of the year, probably.', 'Four and a half times its own weight. I am going to need a minute, Percival.'] },
   ambient: [
     'For those just joining us, this is sanctioned basin boxing, under the Hocking rules.',
     'The referee tonight is in the good waders.',
@@ -272,7 +327,10 @@ export class Commentary {
         }
         case 'hit':
           if (e.scrap) { if (e.big && this.minorOk(S, 2.5)) this.say(S, 'pbp', L.scraphit.pbp, c, 0); break; }
-          if (e.juggle && e.dmg > 4) this.say(S, 'pbp', L.juggle.pbp, c, 2);
+          if (e.juggle && S.mv) { /* moves v1: the airjuggle event calls it, louder each time */ }
+          else if (e.move === 'spike' || e.move === 'swarm') { /* called by their own events */ }
+          else if (e.move === 'cutter') { if (this.minorOk(S, 2)) { this.say(S, 'pbp', L.cutter.pbp, c, 1); if (this.rng.chance(0.25)) this.say(S, 'col', L.cutter.col, c, 1); } }
+          else if (e.juggle && e.dmg > 4) this.say(S, 'pbp', L.juggle.pbp, c, 2);
           else if (e.move === 'snap') { this.say(S, 'pbp', L.snaphit.pbp, c, 2); if (this.rng.chance(0.4)) this.say(S, 'col', L.snaphit.col, c, 1); }
           else if (e.counter && (e.dmg > 7 || (e.dmg > 3 && this.minorOk(S, 2)))) this.say(S, 'pbp', L.counter.pbp, c, e.dmg > 7 ? 2 : 1);
           else if (e.big) { this.say(S, 'pbp', L.big.pbp, c, 2); if (this.rng.chance(0.35)) this.say(S, 'col', L.big.col, c, 1); }
@@ -292,9 +350,63 @@ export class Commentary {
           else if (this.minorOk(S, 4)) this.say(S, 'pbp', L.tailflip.pbp, c, 0);
           break;
         case 'squeeze': this.say(S, 'pbp', L.squeeze.pbp, c, 1); if (this.rng.chance(0.3)) this.say(S, 'col', L.squeeze.col, c, 1); break;
-        case 'throwspin': if (this.minorOk(S, 1)) this.say(S, 'pbp', L.throwspin.pbp, c, 1); break;
+        case 'throwspin':
+          if (e.kind === 'hammer') { this.say(S, 'pbp', L.hammerspin.pbp, c, 2); if (this.rng.chance(0.3)) this.say(S, 'col', L.hammerspin.col, c, 1); }
+          else if (e.kind === 'susan') { this.say(S, 'pbp', L.susanspin.pbp, c, 2); if (this.rng.chance(0.4)) this.say(S, 'col', L.susanspin.col, c, 1); }
+          else if (e.kind === 'bowl') this.say(S, 'pbp', L.bowlspin.pbp, c, 1);
+          else if (e.chain === 1) this.say(S, 'pbp', L.chainstart.pbp, c, 1);
+          else if (e.chain === 2) { this.say(S, 'pbp', L.chain2.pbp, c, 2); if (this.rng.chance(0.3)) this.say(S, 'col', L.chain2.col, c, 1); }
+          else if (e.chain >= 3) this.say(S, 'pbp', L.chain3.pbp, c, 3);
+          else if (this.minorOk(S, 1)) this.say(S, 'pbp', L.throwspin.pbp, c, 1);
+          break;
+        case 'susanfall': this.say(S, 'pbp', L.susanfall.pbp, c, 2); if (this.rng.chance(0.5)) this.say(S, 'col', L.susanfall.col, c, 1); break;
+        case 'powerbomb': this.say(S, 'pbp', L.powerbomb.pbp, c, 2); break;
+        case 'pbhang': this.say(S, 'pbp', L.pbhang.pbp, c, 2); break;
+        case 'powerbombhit': this.say(S, 'pbp', L.powerbombhit.pbp, c, 3); if (this.rng.chance(0.6)) this.say(S, 'col', L.powerbombhit.col, c, 1); break;
+        case 'suplexlink': if (e.n === 1) this.say(S, 'pbp', L.suplex.pbp, c, 2); break;
+        case 'chainbreak':
+          this.say(S, 'pbp', e.flip ? L.chainflip.pbp : L.chainbreak.pbp, c, 2);
+          if (this.rng.chance(0.35)) this.say(S, 'col', L.chainbreak.col, c, 1);
+          break;
+        case 'feint': if (e.baited) { this.say(S, 'pbp', L.feint.pbp, c, 2); if (this.rng.chance(0.3)) this.say(S, 'col', L.feint.col, c, 1); } else if (this.minorOk(S, 3)) this.say(S, 'pbp', L.feintmiss.pbp, c, 0); break;
+        case 'feintread': if (this.minorOk(S, 2)) { this.say(S, 'pbp', L.feintread.pbp, c, 1); if (this.rng.chance(0.3)) this.say(S, 'col', L.feintread.col, c, 1); } break;
+        case 'clawcatch': this.say(S, 'pbp', L.clawcatch.pbp, c, 3); if (this.rng.chance(0.5)) this.say(S, 'col', L.clawcatch.col, c, 1); break;
+        case 'catchmiss': c.EARLY = e.early ? 'early' : 'late'; this.say(S, 'pbp', L.catchmiss.pbp, c, 2); if (this.rng.chance(0.4)) this.say(S, 'col', L.catchmiss.col, c, 1); break;
+        case 'swept': this.say(S, 'pbp', e.guarded ? L.sweptguard.pbp : L.swept.pbp, c, 2); if (this.rng.chance(0.35)) this.say(S, 'col', L.swept.col, c, 1); break;
+        case 'dirty': {
+          const k = { poke: 'dpoke', yank: 'dyank', leg: 'dleg', late: 'dlate', holdon: 'dholdon' }[e.kind];
+          this.say(S, 'pbp', L[k].pbp, c, 2);
+          if (!e.seen) this.say(S, this.rng.chance(0.5) ? 'pbp' : 'col', this.rng.chance(0.5) ? L.refmissed.pbp : L.refmissed.col, c, 2);
+          else if (this.rng.chance(0.35)) this.say(S, 'col', L[k].col, c, 1);
+          break;
+        }
+        case 'refwarn': this.say(S, 'pbp', L.refwarn.pbp, c, 2); if (this.rng.chance(0.4)) this.say(S, 'col', L.refwarn.col, c, 1); break;
+        case 'refdeduct': this.say(S, 'pbp', e.blatant && e.n === 2 && S.ref.warned[e.a] === 0 ? L.refdeductB.pbp : L.refdeduct.pbp, c, 3); this.say(S, 'col', L.refdeduct.col, c, 1); break;
+        case 'refdq': this.say(S, 'pbp', L.refdq.pbp, c, 3); this.say(S, 'col', L.refdq.col, c, 2); break;
+        case 'swarm': this.say(S, 'pbp', L.swarm.pbp, c, 3); if (this.rng.chance(0.4)) this.say(S, 'col', L.swarm.col, c, 1); break;
+        case 'glassflop': this.say(S, 'pbp', L.glassflop.pbp, c, 2); if (this.rng.chance(0.5)) this.say(S, 'col', L.glassflop.col, c, 1); break;
+        case 'airjuggle': {
+          const T2 = e.n >= 4 ? L.juggle4 : e.n === 3 ? L.juggle3 : L.juggle2;
+          this.say(S, 'pbp', T2.pbp, c, e.n >= 3 ? 3 : 2);
+          if (T2.col && this.rng.chance(e.n >= 4 ? 0.8 : 0.3)) this.say(S, 'col', T2.col, c, 2);
+          break;
+        }
+        case 'windup': if (e.move === 'spike' && this.minorOk(S, 1)) this.say(S, 'pbp', L.spikewind.pbp, c, 1); break;
+        case 'spike': this.say(S, 'pbp', L.spike.pbp, c, 3); if (this.rng.chance(0.5)) this.say(S, 'col', L.spike.col, c, 1); break;
+        case 'cannon': this.say(S, 'pbp', L.cannon.pbp, c, 3); if (this.rng.chance(0.4)) this.say(S, 'col', L.cannon.col, c, 1); break;
+        case 'cannonhit': this.say(S, 'pbp', L.cannonhit.pbp, c, 3); if (this.rng.chance(0.4)) this.say(S, 'col', L.cannonhit.col, c, 1); break;
+        case 'breach': if (e.own) break; this.say(S, 'pbp', L.breach.pbp, c, 3); if (this.rng.chance(0.6)) this.say(S, 'col', L.breach.col, c, 1); break;
+        case 'splashdown': if (e.own) { const c3 = this.ctx(S, e.a, 1 - e.a); this.say(S, 'pbp', L.cannondive.pbp, c3, 2); break; } this.say(S, 'pbp', L.splashdown.pbp, c, 2); if (this.rng.chance(0.4)) this.say(S, 'col', L.splashdown.col, c, 1); break;
         case 'throw': {
           if (e.slam) { this.say(S, 'pbp', L.throw.pbp, c, 2); break; }
+          if (e.upset) { this.say(S, 'pbp', L.upset.pbp, c, 3); this.say(S, 'col', L.upset.col, c, 2); break; }
+          if (e.kind === 'hammer' || e.kind === 'susan' || e.kind === 'bowl') {
+            const T2 = L[e.kind];
+            this.say(S, 'pbp', T2.pbp, c, 2);
+            if (this.rng.chance(0.45)) this.say(S, 'col', T2.col, c, 1);
+            break;
+          }
+          if (e.kind === 'breach' || e.chain > 1) break; // the breach and the chain are called as they happen
           const T = e.kind === 'suplex' ? L.suplex : e.kind === 'launch' ? L.launch : e.turns >= 2 ? L.giantswing : e.forLine ? L.linethrow : L.throw;
           this.say(S, 'pbp', T.pbp, c, 2);
           if (T.col && this.rng.chance(0.35)) this.say(S, 'col', T.col, c, 1);
@@ -365,6 +477,7 @@ export class Commentary {
           c2.METHOD = r.method.toLowerCase();
           if (r.method === 'KO') { this.say(S, 'pbp', L.ko.pbp, c2, 3); this.say(S, 'col', L.ko.col, c2, 1); }
           else if (r.method.includes('ing-out')) { /* the ringout event has said it */ }
+          else if (r.method === 'DQ') { this.say(S, 'pbp', L.dqwin.pbp, c2, 2); if (this.rng.chance(0.5)) this.say(S, 'col', L.dqwin.col, c2, 1); }
           else if (r.method === 'TKO') { this.say(S, 'pbp', L.tko.pbp, c2, 3); this.say(S, 'col', L.tko.col, c2, 1); }
           else {
             this.say(S, 'pbp', L.decision.pbp, c2, 3);

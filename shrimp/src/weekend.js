@@ -6,7 +6,7 @@
 
 import { RNG, hash32 } from './rng.js';
 import { PARAMS } from './params.js';
-import { createMatch, step } from './sim.js';
+import { createMatch, step, mvRecord } from './sim.js';
 import { generateFighter, ATTRS } from './fighters.js';
 import { clamp } from './util.js';
 
@@ -86,8 +86,9 @@ export const currentBout = (T) => (T.done ? null : T.bouts[T.cur]);
 // ------------------------------------------------------------ fighting
 
 // Run one bout to the end. Returns the result and what happened in it.
-export function simBout(dA, dB, seed) {
-  const S = createMatch(dA, dB, seed, PARAMS, { encouragement: 'off', ruleset: 'standard' });
+// moves: a Basin with the new moves (moves v1) fights and prices its bouts with them; without, as the tag has it.
+export function simBout(dA, dB, seed, moves) {
+  const S = createMatch(dA, dB, seed, PARAMS, { encouragement: 'off', ruleset: 'standard', ...(moves ? { moves } : {}) });
   const low = [1, 1];
   let throws = 0, scraps = 0, maxCombo = 0;
   while (!S.over && S.tick < PARAMS.tick * 300) {
@@ -104,6 +105,7 @@ export function simBout(dA, dB, seed) {
     win: S.result.winner, m: S.result.method, t: +S.result.t.toFixed(1),
     dmg: S.fighters.map((f) => Math.round(f.stats.dmg)), kds: S.fighters.map((f) => f.stats.kds),
     landed: S.fighters.map((f) => f.stats.landed), low: low.map((x) => +x.toFixed(2)), throws, scraps, maxCombo,
+    ...(moves ? { mv: mvRecord(S) } : {}),
   };
 }
 
@@ -113,7 +115,7 @@ export function fightOut(T, b) {
   const tries = [];
   let seed = b.seed;
   for (let k = 0; k < 6; k++) {
-    const res = simBout(A.def, B.def, seed);
+    const res = simBout(A.def, B.def, seed, T.moves);
     tries.push({ seed, ...res });
     if (res.win >= 0) break;
     seed = seed % 99999 + 1;
@@ -145,7 +147,7 @@ export function bookProb(T, a, b, n = BOOK.sims) {
   for (let k = 0; k < n; k++) {
     // Half from each corner, so the corner itself never counts.
     const flip = k & 1;
-    const res = flip ? simBout(dB, dA, hash32('book', T.seed, a, b, k) % 99999 + 1) : simBout(dA, dB, hash32('book', T.seed, a, b, k) % 99999 + 1);
+    const res = flip ? simBout(dB, dA, hash32('book', T.seed, a, b, k) % 99999 + 1, T.moves) : simBout(dA, dB, hash32('book', T.seed, a, b, k) % 99999 + 1, T.moves);
     const aw = flip ? res.win === 1 : res.win === 0;
     w += res.win < 0 ? 0.5 : aw ? 1 : 0;
   }

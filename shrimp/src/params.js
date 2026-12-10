@@ -263,6 +263,90 @@ export const PARAMS = {
 
   // Randomised attributes: factor = 1 + N(0, sd), clamped.
   attributes: { sd: 0.11, min: 0.74, max: 1.3, sizeSd: 0.055, sizeMin: 0.88, sizeMax: 1.12, tendSd: 0.16 },
+
+  // Moves v1 (SHRIMP_MOVES.md, ruled by the author 10 Dec 2026). Read only when a bout is created with
+  // opts.moves ('tame' | 'asis' | 'crazy'); without it none of this is touched and bouts fight as the tag has them.
+  // Throw speeds still come from throwSpeed (the thrower's share of the mass): the physics stays as it is.
+  mv1: {
+    // The sandbox's three settings: how often the new moves come up (freq) and how big they go (big).
+    levels: {
+      tame:  { freq: 0.5, big: 0.8,  spins: [2, 3], susan: [6, 7],  chain: 2, juggleLift: 160, dirt: 0.5 },
+      asis:  { freq: 1.0, big: 1.0,  spins: [3, 5], susan: [8, 10], chain: 3, juggleLift: 240, dirt: 1.0 },
+      crazy: { freq: 1.9, big: 1.25, spins: [4, 7], susan: [10, 14], chain: 3, juggleLift: 330, dirt: 1.8 },
+    },
+    kinds: {
+      hammer:    { speed: 1.15, impact: 1.2 },   // by the tail, three to five turns, a huge arc
+      susan:     { speed: 0.9, impact: 1.0 },    // the giant swing that does not stop
+      bowl:      { speed: 0.95, impact: 0.6 },   // a curled shrimp bowled along the sand
+      breach:    { speed: 1.5, impact: 1.0 },    // out of the water
+      chainplex: { speed: 0.95, impact: 1.7 },   // the last of a suplex chain
+    },
+    // Each hold's appeal, per species (times the old hold weights' scale).
+    hold: {
+      shrimp:   { hammer: 0.2, susan: 0.15, powerbomb: 0, chain: 0, bowl: 0, breach: 0.6 },
+      crayfish: { hammer: 0.6, susan: 0.35, powerbomb: 0.6, chain: 1.3, bowl: 0.9, breach: 0.35 },
+      lobster:  { hammer: 0.9, susan: 0.5, powerbomb: 1.1, chain: 0, bowl: 1.1, breach: 0.5 },
+    },
+    susanDizzy: 0.8,            // daze given to both, times the stun threshold
+    susanFall: 0.35,            // the thrower falls over this often
+    powerbombHang: 0.35,        // seconds hanging overhead before the drive
+    powerbombMul: 1.45,         // slam damage times this
+    chainDmg: 7,                // each suplex in a chain, before the usual multipliers
+    chainBreak: [0.3, 0.5],     // escape chance after the first suplex, then the second (plus a tail-flip's and the chainer's tiredness)
+    chainSta: 12,               // each suplex costs the chainer this much stamina
+    bowlBounce: 0.62,           // a bowled shrimp keeps this much of its fall on each bounce
+    bowlBounces: 5,
+    breachDrag: 0.12,           // a breaching body carries (drag times this until it clears the surface)
+    airG: 1300,                 // gravity in the open air (units per second squared)
+    // In the air (batch 2).
+    juggleFrom: 2,
+    leap: 1150,                 // a fighter leaping after a flying body (the juggle, the spike) leaves at this speed
+    leapDrag: 0.3,              // and carries (drag times this) for leapTime seconds
+    leapTime: 0.4,
+    glassBounce: 0.25,          // out of the water, the glass gives back this much, and the body flops              // the second hit before landing is a juggle
+    spikeImpact: 1.9,           // a spiked body hits the sand this much harder than a thrown one
+    cannonUp: 640,              // a cannonballing shrimp leaves the water at least this fast (times big)
+    cannonDash: 0.6,            // seconds of the dive back down
+    cannonRam: 1.6,             // the dive's ram damage times this
+    cannonThrust: 3.4,
+    skyMax: 1400,               // open air only (the author, 10 Dec: no cellar): a safety ceiling far above any breach
+    upsetSoft: 0.6,             // a shrimp may throw a lobster only this softened
+    // New strikes, alongside params.moves (paced and scaled by BRAWL like them, below).
+    moves: {
+      // Round 1 (batch 3).
+      feint:  { windup: 0.24, active: 0.05, recover: 0.2, whiff: 0.1, reach: 1.15, hitR: 20, dmg: 0, impulse: 0, lift: 0, sta: 3, daze: 0, lunge: 0, big: false },
+      cutter: { windup: 0.12, active: 0.42, recover: 0.3, whiff: 0.2, reach: 0.85, hitR: 18, dmg: 2.2, impulse: 90, lift: 0.02, sta: 6, daze: 10, lunge: 130, big: false, multi: 4, every: 0.09 },
+      sweep:  { windup: 0.24, active: 0.12, recover: 0.42, whiff: 0.36, reach: 1.1, hitR: 26, dmg: 5, impulse: 260, lift: 0.9, sta: 8, daze: 8, lunge: 150, big: true, low: true, sweep: true },
+      swarm:  { windup: 0.1, active: 0.62, recover: 0.4, whiff: 0.3, reach: 0.9, hitR: 22, dmg: 1.6, impulse: 50, lift: 0.04, sta: 10, daze: 4, lunge: 140, big: false, multi: 8, every: 0.07, finisher: true },
+      // The dirty moves (dirty: what the ref and the booth call it).
+      poke:    { windup: 0.16, active: 0.07, recover: 0.25, whiff: 0.15, reach: 0.95, hitR: 12, dmg: 3, impulse: 120, lift: 0, sta: 3, daze: 14, lunge: 150, big: false, dirty: 'poke' },
+      yank:    { windup: 0.18, active: 0.08, recover: 0.3, whiff: 0.2, reach: 0.9, hitR: 16, dmg: 2, impulse: 80, lift: 0, sta: 4, daze: 6, lunge: 120, big: false, dirty: 'yank' },
+      legpull: { windup: 0.2, active: 0.1, recover: 0.35, whiff: 0.25, reach: 0.9, hitR: 22, dmg: 3, impulse: 120, lift: 0.4, sta: 5, daze: 6, lunge: 140, big: false, low: true, dirty: 'leg' },
+      latehit: { windup: 0.26, active: 0.1, recover: 0.36, whiff: 0.34, reach: 1.1, hitR: 20, dmg: 12, impulse: 650, lift: 0.25, sta: 8, daze: 16, lunge: 300, big: true, dirty: 'late' },
+      spike: { windup: 0.2, active: 0.12, recover: 0.4, whiff: 0.3, reach: 1.0, hitR: 34, dmg: 9, impulse: 950, lift: 0, sta: 8, daze: 16, lunge: 320, big: true, air: true },
+    },
+    // Each new strike's appeal per species (decide() adds these to the species' own move weights).
+    weights: {
+      shrimp: { feint: 0.5, sweep: 0.35, swarm: 1.6 },
+      crayfish: { feint: 0.6, sweep: 0.8 },
+      lobster: { feint: 0.45, sweep: 0.6, cutter: 1.3 },
+    },
+    // Claw-catch: how good each species is at it (the window's width, the guess's accuracy, the appeal). Lobsters best.
+    catchSkill: { shrimp: 0.45, crayfish: 0.8, lobster: 1.4 },
+    catchWidth: 0.15,           // seconds, times skill
+    catchGuess: 0.11,           // the guess's spread (seconds), divided by skill
+    catchStagger: 0.85,         // a caught attacker is left open this long
+    // Dirty moves: appeal (times the fighter's dirtiness^1.5, times the setting's dirt), and how often each is blatant.
+    dirty: { poke: 0.5, yank: 0.45, legpull: 0.5, latehit: 1.2 },
+    blatant: { poke: 0.2, yank: 0.2, leg: 0.15, late: 0.3, holdon: 0.2 },
+    blindTime: 1.6,             // an eyestalk poke: reactions slow for this long
+    yankPull: 420,              // the antenna yank's pull toward the nearer line
+    holdOn: 2.0,                // chance (times dirtiness and the setting) a holder keeps holding after the ref calls the break
+    holdOnTime: 0.8,            // and for how long
+    lateWindow: 0.9,            // a late hit: on a fighter getting up, or this soon after a break
+    refSee: 0.32, refSeeBlatant: 0.7, // the ref's chance of seeing it (less from across the tank)
+    refSpeed: 40, refCallSpeed: 150, refLazy: 160, // the ref ambles (the author: slower); it only moves once the fight is this far off
+  },
 };
 
 // Two knobs over everything above (7 Dec: "more fast paced and violent").
@@ -275,7 +359,7 @@ export const PARAMS = {
 export const BRAWL = { pace: 1.3, violence: 1.6, health: 2.6, grit: 2 };
 (function () {
   const P = PARAMS, tp = 1 / BRAWL.pace, v = BRAWL.violence;
-  for (const m of Object.values(P.moves)) {
+  for (const m of [...Object.values(P.moves), ...Object.values(P.mv1.moves)]) {
     for (const k of ['windup', 'active', 'recover', 'whiff', 'dash']) if (m[k] != null) m[k] *= tp;
     if (m.dmg) m.dmg *= v;
     if (m.daze) m.daze *= Math.sqrt(v);

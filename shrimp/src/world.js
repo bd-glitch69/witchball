@@ -6,7 +6,7 @@
 
 import { RNG, hash32 } from './rng.js';
 import { PARAMS } from './params.js';
-import { createMatch, step } from './sim.js';
+import { createMatch, step, mvRecord } from './sim.js';
 import { generateFighter, ATTRS } from './fighters.js';
 import { clamp } from './util.js';
 
@@ -324,7 +324,7 @@ export function fightBout(W, card, cb) {
   const A = byId(W, cb.a), B = byId(W, cb.b);
   const snap = [snapOf(A), snapOf(B)];
   const dA = fighterDefAt(A, W.week, snap[0]), dB = fighterDefAt(B, W.week, snap[1]);
-  const S = createMatch(dA, dB, cb.seed, PARAMS, { encouragement: 'off', ruleset: 'standard' });
+  const S = createMatch(dA, dB, cb.seed, PARAMS, { encouragement: 'off', ruleset: 'standard', ...(W.moves ? { moves: W.moves } : {}) });
   const n = { scraps: 0, suplex: 0, launch: 0, giant: 0, slams: [0, 0], kds: [0, 0], maxCombo: 0, low: [1, 1], lastThrow: null, wallhits: 0 };
   while (!S.over && S.tick < PARAMS.tick * 300) {
     step(S);
@@ -353,6 +353,7 @@ export function fightBout(W, card, cb) {
     n: { scraps: n.scraps, suplex: n.suplex, launch: n.launch, giant: n.giant, kds: n.kds, combo: n.maxCombo, low: n.low.map((x) => +x.toFixed(2)), walls: n.wallhits },
     elo: [A.elo, B.elo], mass: [+massAt(A, W.week).toFixed(2), +massAt(B, W.week).toFixed(2)], age: [+ageYears(A, W.week).toFixed(1), +ageYears(B, W.week).toFixed(1)],
   };
+  if (W.moves) bout.mv = mvRecord(S); // moves v1: the throws, the air and the ref's calls, for the Books and the bout sheet
   bout.line = boutLine(W, bout, n, A, B);
   W.bouts.push(bout);
   settle(W, bout, A, B);
@@ -371,6 +372,7 @@ function boutLine(W, b, n, A, B) {
       how = lt ? `threw ${L.name} out of the ring with a ${lt === 'throw' ? 'big throw' : lt} at ${T(b.t)}` : `put ${L.name} out of the ring at ${T(b.t)}`;
       break;
     }
+    case 'DQ': how = `won when ${L.name} was disqualified at ${T(b.t)}`; break;
     default: how = `beat ${L.name} on the cards`;
   }
   const extra = [];
@@ -463,3 +465,35 @@ export function boutDefs(W, b) {
 export function cardDefs(W, cb) {
   return [fighterDefAt(byId(W, cb.a), W.week), fighterDefAt(byId(W, cb.b), W.week)];
 }
+
+// ------------------------------------------------------------ moves v1: what a fighter does most
+
+// The three things a fighter does most with the new moves, from three quiet bouts against stock opponents (the
+// fighter card's Moves line). Everybody jabs, so the jab is left out (the author, 10 Dec 2026).
+export const MOVE_LABEL = {
+  jab: 'Jab', haymaker: 'Haymaker', uppercut: 'Uppercut', snap: 'Snap', charge: 'Charge', pounce: 'Pounce', feint: 'Feint',
+  cutter: 'Cutter', sweep: 'Tail-Whip Sweep', swarm: 'Swarm', spike: 'Seabed Spike', poke: 'Eyestalk Poke', yank: 'Antenna Yank',
+  legpull: 'Leg Pull', latehit: 'Late Hit', throw: 'Throw', hammer: 'Hammer Throw', susan: 'Lazy Susan', chain: 'Suplex Chain',
+  suplex: 'Suplex', bowl: 'Bowling Ball', breach: 'Out of the Water', launch: 'Launch', slam: 'Slam', powerbomb: 'Powerbomb',
+  cannon: 'Cannonball', squeeze: 'Squeeze', catch: 'Claw-Catch', holdon: 'Holding On',
+};
+export function topMoves(def, level = 'asis') {
+  const n = {}, add = (k) => { n[k] = (n[k] || 0) + 1; };
+  ['shrimp', 'crayfish', 'lobster'].forEach((sp, j) => {
+    const T = createMatch(def, generateFighter(sp, 7001 + j), hash32('moves-line', j, def.seed), PARAMS, { encouragement: 'off', moves: level });
+    while (!T.over && T.t < 60) {
+      step(T);
+      for (const e of T.events) {
+        if (e.a !== 0) continue;
+        if (e.type === 'windup' && e.move !== 'grab' && e.move !== 'jab') add(e.move);
+        else if (e.type === 'throw') add(e.slam ? 'slam' : e.kind || 'throw');
+        else if (e.type === 'powerbombhit' || e.type === 'squeeze' || e.type === 'cannon') add(e.type === 'powerbombhit' ? 'powerbomb' : e.type);
+        else if (e.type === 'clawcatch' || e.type === 'catchmiss') add('catch');
+        else if (e.type === 'dirty' && e.kind === 'holdon') add('holdon');
+      }
+    }
+  });
+  return Object.entries(n).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k]) => MOVE_LABEL[k] || k);
+}
+// Moves v1: a fighter's dirtiness (its own stream; "fights dirty" on the card above about 0.6).
+export { dirtiness } from './sim.js';

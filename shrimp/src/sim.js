@@ -128,11 +128,35 @@ export function createMatch(defA, defB, seed, P = PARAMS, opts = {}) {
     tick: 0, t: 0, events: [], over: false, result: null, count: null,
     inputLog: [], moveSerial: 0, timeCalls: { 60: false, 10: false }, lastActionT: 0,
   };
+  // Moves v1 (opts.moves: 'tame' | 'asis' | 'crazy'). Without it, S.mv is never set and nothing below that reads it runs.
+  if (opts.moves && P.mv1 && P.mv1.levels[opts.moves]) {
+    S.opts.moves = opts.moves;
+    S.mv = Object.assign({ level: opts.moves }, P.mv1.levels[opts.moves]);
+    S.P = P = withMovesV1(P);
+    S.ref = { offences: [0, 0], warned: [0, 0], deducted: [0, 0], lastCall: -9, x: P.arena.w * 0.5, y: P.arena.h * 0.72, face: 1 };
+  }
   const W = P.arena.w;
   S.fighters = [makeFighter(defA, 0, P, W * 0.3, 1), makeFighter(defB, 1, P, W * 0.7, -1)];
   for (const f of S.fighters) f.decideIn = S.rng.range(0.4, 0.9);
+  if (S.mv) for (const f of S.fighters) { f.dirt = dirtiness(f.def); f.mvStats = { spins: 0, juggle: 0, chain: 0, dirty: 0 }; }
   emit(S, 'bell', {});
   return S;
+}
+
+// The params with the v1 moves alongside the old ones (made once per params object).
+const MV_CACHE = new WeakMap();
+function withMovesV1(P) {
+  if (!MV_CACHE.has(P)) MV_CACHE.set(P, Object.assign({}, P, { moves: Object.assign({}, P.moves, P.mv1.moves), mv1base: P }));
+  return MV_CACHE.get(P);
+}
+
+// Dirtiness: a tendency rolled like the others, from the fighter's own name and seed on its own stream, so an
+// existing fighter's other numbers never move. Most fight clean; a few fight dirty.
+export function dirtiness(def) {
+  if (def.tend && typeof def.tend.dirtiness === 'number') return def.tend.dirtiness;
+  const r = new RNG(hash32('dirtiness-v1', def.species, def.seed, def.name));
+  const u = r.next(), w = r.next();
+  return clamp(0.08 + 0.32 * u * u + (w < 0.22 ? 0.45 * r.next() + 0.2 : 0), 0.02, 0.97);
 }
 
 // ---------------------------------------------------------------- encouragement
@@ -194,6 +218,7 @@ export function step(S, inputs = []) {
     resolveFighters(S, it === 0);
     for (const f of S.fighters) resolveArena(S, f, it === 0);
   }
+  if (S.mv) { for (const f of S.fighters) mvTick(S, f); refTick(S, dt); }
   if (S.ring && !S.over) checkRingOut(S);
   for (const f of S.fighters) if (f.state === 'strike') checkStrike(S, f);
   for (const f of S.fighters) vitals(S, f, dt);
@@ -258,6 +283,7 @@ function updateFighter(S, f, dt) {
       if (f.st >= f.sdur) setState(f, 'free');
       break;
     case 'tumble': {
+      if (f.inAir) break; // out of the water (moves v1): nobody rights itself in the air
       const sp = dhypot(f.vx, f.vy);
       const C = P.combat;
       const regain = C.tumbleRecover + C.tumbleRecoverFresh * (1 - softness(f)) * Math.sqrt(f.agility) * (f.nextStun ? 0 : 1);
@@ -273,6 +299,10 @@ function updateFighter(S, f, dt) {
         f.daze = P.combat.stunBase * f.chin * P.combat.stunAfter;
         emit(S, 'recovered', { a: f.idx });
       }
+      break;
+    case 'cannon':
+      // Moves v1, the Cannonball: out of the water, nose turning down toward the opponent for the dive.
+      tPitch = clamp(datan2(f.vy, Math.abs(f.vx) + 1), -1.3, 1.3);
       break;
     case 'hold': holdUpdate(S, f, o, dt); break;
     case 'held': heldUpdate(S, f, o, dt); break;
@@ -333,7 +363,9 @@ function aimAt(f, o) {
 }
 
 function startStrike(S, f, o) {
+  if (S.mv && f.move === 'feint') { feintRelease(S, f, o); return; }
   const P = S.P, mv = P.moves[f.move];
+  if (S.mv && mv.multi) { f.snips = 0; f.nextSnip = 0; if (f.move === 'swarm') emit(S, 'swarm', { a: f.idx, b: o.idx, x: o.x, y: o.y }); }
   aimAt(f, o);
   if (f.move === 'charge') {
     // Lead the target a little.
@@ -367,7 +399,11 @@ function endStrike(S, f) {
 // ---------------------------------------------------------------- hits
 
 function checkStrike(S, f) {
-  if (f.moveHit) return;
+  if (f.moveHit) {
+    // Moves v1: the flurries (cutter, swarm) land again and again through their active time.
+    const m = S.mv && S.P.moves[f.move];
+    if (m && m.multi && f.snips < m.multi && f.st >= f.nextSnip) f.moveHit = false; else return;
+  }
   const P = S.P, o = opp(S, f), mv = P.moves[f.move];
   if (o.state === 'down' || o.state === 'ko' || S.count) return;
   const c = capsule(f), oc = capsule(o);
@@ -381,14 +417,16 @@ function checkStrike(S, f) {
   f.moveHit = true;
   if (f.move === 'grab') { beginHold(S, f, o); return; }
   if (f.move === 'pounce') { beginScrap(S, f, o); return; }
+  if (S.mv && mv.multi) { f.snips++; f.nextSnip = f.st + mv.every; }
   applyHit(S, f, o, mv, q.cx2, q.cy2);
 }
 
 function applyHit(S, a, d, mv, hx, hy) {
   const P = S.P, C = P.combat, rng = S.rng;
   const name = a.move;
+  if (S.mv && d.catching && clawCatch(S, a, d, name, hx, hy)) return;
   const facingToward = (a.x - d.x) * d.facing > 0;
-  const blocked = d.guard > 0 && d.state === 'free' && facingToward;
+  const blocked = d.guard > 0 && d.state === 'free' && facingToward && !(S.mv && mv.sweep); // the sweep goes under a guard
   const counter = d.state === 'windup' || d.state === 'dash';
   // The snapper's shockwave ignores the shell.
   let dmg = mv.dmg * (mv.ranged ? 1 : dmgMul(a, d, P)) * staFactor(a) * (1 + rng.range(-C.hitVariance, C.hitVariance));
@@ -409,6 +447,7 @@ function applyHit(S, a, d, mv, hx, hy) {
     S.lastActionT = S.t;
   }
   let dx = a.aimX, dy = a.aimY + mv.lift + C.hitLift;
+  if (S.mv && name === 'spike') { dx = a.facing * 0.12; dy = -1; } // the Seabed Spike: straight down
   const dl = dhypot(dx, dy) || 1;
   dx /= dl; dy /= dl;
   if (blocked) {
@@ -418,6 +457,7 @@ function applyHit(S, a, d, mv, hx, hy) {
   }
   const dv = imp * dpow(P.physics.massRef / d.mass, P.physics.knockExp) * (C.kbFresh + C.kbGrowth * softness(d));
   d.vx += dx * dv; d.vy += dy * dv;
+  if (S.mv && !blocked) mvAirHit(S, a, d, name, juggle, hx, hy);
   // Off-centre blows turn the body (7 Dec): a smack on the head end throws the head
   // back, a smack on the tail end swings it round. The fighter rights itself after.
   if (C.torque && d.state !== 'down' && d.state !== 'ko') {
@@ -431,6 +471,8 @@ function applyHit(S, a, d, mv, hx, hy) {
   if (big) a.stats.bigHits++;
   emit(S, blocked ? 'block' : 'hit', { a: a.idx, b: d.idx, move: name, dmg, counter, big, dv, x: hx, y: hy, stunned: wasStunned, combo: blocked ? 0 : a.combo, juggle: !blocked && juggle });
   if (!blocked && a.combo >= 3) emit(S, 'combo', { a: a.idx, b: d.idx, n: a.combo, x: hx, y: hy });
+  const late = S.mv && !blocked && mv.dirty === 'late' && (d.state === 'getup' || S.t - (d.freedT || -9) < S.P.mv1.lateWindow);
+  if (S.mv && !blocked && mv.dirty && (mv.dirty !== 'late' || late)) { dirtyAct(S, a, d, mv.dirty, late); if (S.over) return; }
   hurt(S, d, dmg, a.idx);
   if (d.state === 'ko') return;
   d.daze += daze;
@@ -439,12 +481,23 @@ function applyHit(S, a, d, mv, hx, hy) {
     if (d.sta <= 0) { d.sta = 0; setState(d, 'stagger', 0.6); emit(S, 'guardbreak', { a: a.idx, b: d.idx }); }
     return;
   }
+  if (S.mv && mv.dirty && dirtyHit(S, a, d, mv.dirty)) return;
+  // Moves v1: the swarm's tiny jabs keep a stunned fighter up until the last one.
+  const holdKd = S.mv && mv.multi && mv.finisher && a.snips < mv.multi;
+  if (S.mv && mv.sweep && d.y - d.r < 45 && d.state !== 'held' && d.state !== 'hold') {
+    // The Tail-Whip Sweep: a fighter on the sand is knocked off its legs into a tumble.
+    setState(d, 'tumble'); d.tumbleMin = 0.5; d.vy = Math.max(d.vy, 380); d.spin = (rng.chance(0.5) ? 1 : -1) * 10;
+    d.nextStun = d.daze >= C.stunBase * d.chin;
+    emit(S, 'swept', { a: a.idx, b: d.idx, x: d.x, y: d.y, guarded: d.guard > 0 });
+    return;
+  }
   // Knockdown: a real hit on a stunned fighter.
-  if (wasStunned && dmg >= C.knockdownHitDmg) {
+  if (wasStunned && dmg >= C.knockdownHitDmg && !holdKd) {
     if (dv > C.tumbleDv) d.spin = (rng.chance(0.5) ? 1 : -1) * dv * 0.012 * C.tumbleSpin;
     knockdown(S, d, a.idx);
     return;
   }
+  if (holdKd && wasStunned) { d.st = Math.min(d.st, d.sdur * 0.5); return; } // still swarming: it stays stunned
   // A big hit on a badly hurt fighter can put it down.
   if (dmg >= C.lowHpKdDmg && d.hp < d.hpMax * C.lowHpKd && rng.chance(C.lowHpKdChance)) {
     knockdown(S, d, a.idx);
@@ -671,6 +724,7 @@ export function breakHold(S, holder, why) {
   const d = S.fighters[H.other];
   holder.hold = null;
   d.hold = null;
+  if (S.mv) holder.freedT = d.freedT = S.t;
   if (holder.state === 'hold') setState(holder, why === 'escape' ? 'stagger' : 'recover', 0.3);
   if (d.state === 'held') setState(d, 'free');
   // Push apart.
@@ -709,7 +763,16 @@ function holdUpdate(S, a, d, dt) {
   a.sta -= P.stamina.holdCost * dt / a.endurance;
   switch (H.phase) {
     case 'grip':
+      if (H.heldOn === 1) { hurt(S, d, P.grapple.squeezeDps * 0.6 * dt, a.idx); d.sta -= P.grapple.squeezeStaDrain * 0.5 * dt; }
+      if (H.pt >= H.pdur && S.mv && !H.heldOn && S.rng.chance(clamp(P.mv1.holdOn * 0.5 * a.dirt * a.dirt * S.mv.dirt, 0, 0.8))) {
+        // Moves v1, Holding On: the ref calls the break, and a dirty fighter hangs on and squeezes anyway.
+        H.heldOn = 1; H.pdur += P.mv1.holdOnTime;
+        emit(S, 'refbreak', { a: a.idx, b: d.idx, x: a.x, y: a.y });
+        dirtyAct(S, a, d, 'holdon', S.rng.chance(P.mv1.blatant.holdon));
+        break;
+      }
       if (H.pt >= H.pdur) {
+        if (H.heldOn === 1) H.heldOn = 2;
         const choice = holdChoice(S, a, d);
         startHoldPhase(S, a, d, choice);
       }
@@ -727,7 +790,22 @@ function holdUpdate(S, a, d, dt) {
       const prev = H.theta;
       H.theta = H.theta0 + H.sweep * ease;
       H.omega = (H.theta - prev) / dt;
-      if (u >= 1) releaseThrow(S, a, d);
+      if (u >= 1) {
+        if (H.chain && H.chain < S.mv.chain) chainLink(S, a, d);
+        else releaseThrow(S, a, d);
+      }
+      break;
+    }
+    case 'pbrise':
+    case 'pbhang': {
+      // The Powerbomb: up with the body overhead, a beat hanging there, then the drive into the sand.
+      const G2 = S.P.mv1;
+      a.cx = 0; a.cy = 1; a.ci = H.phase === 'pbrise' ? 1 : 0.55; a.thrustMul = G.slamThrust;
+      const dth = wrapAngle(Math.PI / 2 - H.theta), stp = 6 * dt, prev = H.theta;
+      H.theta += clamp(dth, -stp, stp);
+      H.omega = (H.theta - prev) / dt;
+      if (H.phase === 'pbrise' && (H.pt >= H.pdur || a.y > P.arena.h - 170)) { H.phase = 'pbhang'; H.pt = 0; H.pdur = G2.powerbombHang; a.vy *= 0.3; emit(S, 'pbhang', { a: a.idx, b: d.idx }); }
+      else if (H.phase === 'pbhang') { a.vy *= 0.85; if (H.pt >= H.pdur) { H.phase = 'dive'; H.pt = 0; H.pdur = G.slamDive; emit(S, 'slamdive', { a: a.idx, b: d.idx, bomb: true }); } }
       break;
     }
     case 'rise':
@@ -757,7 +835,15 @@ function holdUpdate(S, a, d, dt) {
     }
   }
   if (a.state === 'hold' && a.hold) {
-    if (H.total > G.maxHold && H.phase !== 'spin' && H.phase !== 'dive') { breakHold(S, a, 'release'); emit(S, 'release', { a: a.idx, b: d.idx }); return; }
+    if (H.total > G.maxHold + (H.heldOn ? P.mv1.holdOnTime : 0) && H.phase !== 'spin' && H.phase !== 'dive' && H.phase !== 'pbrise' && H.phase !== 'pbhang') {
+      // Moves v1, Holding On: the ref calls the break and a dirty fighter keeps hold anyway.
+      if (S.mv && !H.heldOn && S.rng.chance(clamp(P.mv1.holdOn * a.dirt * S.mv.dirt, 0, 0.9))) {
+        H.heldOn = true;
+        emit(S, 'refbreak', { a: a.idx, b: d.idx, x: a.x, y: a.y });
+        dirtyAct(S, a, d, 'holdon', S.rng.chance(P.mv1.blatant.holdon));
+        if (!a.hold) return;
+      } else { breakHold(S, a, 'release'); emit(S, 'release', { a: a.idx, b: d.idx }); return; }
+    }
     const ax = dcos(H.theta), ay = dsin(H.theta);
     a.pitch = wrapAngle(a.facing === 1 ? datan2(ay, ax) : Math.PI - datan2(ay, ax));
   }
@@ -769,12 +855,21 @@ function startHoldPhase(S, a, d, choice) {
   if (choice === 'squeeze') {
     H.phase = 'squeeze'; H.pdur = S.rng.range(G.squeezeDur[0], G.squeezeDur[1]);
     emit(S, 'squeeze', { a: a.idx, b: d.idx });
-  } else if (choice === 'throw' || choice === 'suplex' || choice === 'launch') {
-    const K = G.kinds[choice];
+  } else if (choice === 'throw' || choice === 'suplex' || choice === 'launch' || (S.mv && MV_SPIN.has(choice))) {
+    if (choice === 'chain') { choice = 'suplex'; H.chain = 1; }
+    const K = G.kinds[choice] || P.mv1.kinds[choice];
     H.phase = 'spin'; H.kind = choice; H.sling = 1;
     const W = P.arena.w;
     let tx, ty, minSweep = Math.PI, turns = 0;
-    if (choice === 'suplex') {
+    if (S.mv && MV_SPIN.has(choice)) {
+      // Moves v1: where each new throw goes. Toward the nearer line (or glass), except the breach, straight up.
+      const toL = S.ring ? d.x - S.ring.left : d.x, toR = S.ring ? S.ring.right - d.x : W - d.x;
+      const dir = toL < toR ? -1 : 1, rr = S.rng, M = S.mv;
+      if (choice === 'hammer') { turns = rr.int(M.spins[0], M.spins[1]); tx = dir * 0.72; ty = 0.7; }
+      else if (choice === 'susan') { turns = rr.int(M.susan[0], M.susan[1]); tx = dir; ty = 0.22; }
+      else if (choice === 'bowl') { turns = 0; tx = dir; ty = -0.32; }
+      else { tx = a.facing * 0.08; ty = 1; } // breach
+    } else if (choice === 'suplex') {
       // Over the top and down into the sand behind.
       tx = -a.facing * 0.35; ty = -0.94; minSweep = 0;
     } else if (choice === 'launch') {
@@ -812,10 +907,13 @@ function startHoldPhase(S, a, d, choice) {
     H.turns = turns;
     d.hold.spinning = true;
     d.spin = sweep / H.pdur;
-    emit(S, 'throwspin', { a: a.idx, b: d.idx, kind: choice, turns });
+    emit(S, 'throwspin', { a: a.idx, b: d.idx, kind: choice, turns, ...(H.chain ? { chain: H.chain } : {}) });
   } else if (choice === 'slam') {
     H.phase = 'rise'; H.pdur = G.slamRise;
     emit(S, 'slamrise', { a: a.idx, b: d.idx });
+  } else if (S.mv && choice === 'powerbomb') {
+    H.phase = 'pbrise'; H.pdur = G.slamRise * 1.2; H.bomb = true;
+    emit(S, 'powerbomb', { a: a.idx, b: d.idx });
   } else {
     breakHold(S, a, 'release');
     emit(S, 'release', { a: a.idx, b: d.idx });
@@ -823,6 +921,7 @@ function startHoldPhase(S, a, d, choice) {
 }
 
 function releaseThrow(S, a, d) {
+  if (S.mv) { releaseThrowV1(S, a, d); return; }
   const H = a.hold, G = S.P.grapple, K = G.kinds[H.kind || 'throw'];
   const v = Math.min(G.throwMax, throwSpeed(a, d, S.P) * K.speed * (H.sling || 1));
   a.hold = null; d.hold = null;
@@ -851,10 +950,309 @@ function releaseThrow(S, a, d) {
   emit(S, 'throw', { a: a.idx, b: d.idx, speed: v, x: d.x, y: d.y, kind: H.kind || 'throw', turns: H.turns || 0, forLine: (H.sling || 1) > 1 });
 }
 
+// ---------------------------------------------------------------- moves v1: throws and launches
+// Everything from here to the next rule runs only with S.mv (a bout created with opts.moves).
+
+const MV_SPIN = new Set(['hammer', 'susan', 'bowl', 'breach', 'chain']);
+
+// The same release as the tag's releaseThrow, plus what the new throws do on the way out.
+function releaseThrowV1(S, a, d) {
+  const H = a.hold, G = S.P.grapple, M = S.P.mv1;
+  const kind = H.kind || 'throw';
+  const K = H.chain > 1 ? M.kinds.chainplex : G.kinds[kind] || M.kinds[kind];
+  const big = kind === 'hammer' || kind === 'breach' ? S.mv.big : 1;
+  const v = Math.min(G.throwMax, throwSpeed(a, d, S.P) * K.speed * (H.sling || 1) * big);
+  a.hold = null; d.hold = null;
+  setState(a, 'recover', kind === 'susan' ? 0.8 : 0.4);
+  setState(d, 'tumble');
+  d.tumbleMin = 0.5;
+  let tvx = H.dirX * v, tvy = H.dirY * v;
+  const capH = throwCapH(d, S.P) * (H.sling || 1);
+  if (Math.abs(tvx) > capH) {
+    const ex = Math.abs(tvx) - capH;
+    tvx = Math.sign(tvx) * capH;
+    tvy += H.dirY < -0.5 ? -ex * 0.5 : ex * 0.9;
+  }
+  d.vx = a.vx + tvx; d.vy = a.vy + tvy;
+  d.spin = (H.sweep > 0 ? 1 : -1) * (6 + v * 0.006);
+  d.slamFlag = 1.6;
+  d.thrownMul = S.P.impact.thrownMul * K.impact;
+  d.lastHitBy = a.idx; d.lastHitT = S.t;
+  a.vx -= H.dirX * v * 0.2 * d.mass / a.mass; a.vy -= H.dirY * v * 0.2 * d.mass / a.mass;
+  a.stats.throws++;
+  a.followUpT = S.t;
+  S.lastActionT = S.t;
+  if (kind === 'bowl') { d.bowl = M.bowlBounces; d.spin = (tvx >= 0 ? -1 : 1) * 16; d.tumbleMin = 1.0; }
+  if (kind === 'breach') { d.breach = 'launch'; d.tumbleMin = 0.9; }
+  if (kind === 'launch') {
+    // A launched body hangs up there long enough to be juggled, and the launcher goes after it (the Air Juggle).
+    d.tumbleMin = 0.9;
+    a.plan = { kind: 'pursue', t: 0, dur: 2.2, commit: true, move: null };
+    a.decideIn = 2.2;
+  }
+  const upset = a.species === 'shrimp' && d.species === 'lobster';
+  d.flight = { by: a.idx, kind: H.chain > 1 ? 'chain' : kind, x0: d.x, y0: d.y, peak: d.y, turns: H.turns || 0, t0: S.t };
+  if (H.turns) a.mvStats.spins = Math.max(a.mvStats.spins, H.turns);
+  if (H.chain) a.mvStats.chain = Math.max(a.mvStats.chain, H.chain);
+  emit(S, 'throw', { a: a.idx, b: d.idx, speed: v, x: d.x, y: d.y, kind, turns: H.turns || 0, forLine: (H.sling || 1) > 1, chain: H.chain || 0, upset });
+  if (kind === 'susan') {
+    // Both come out dizzy; the thrower sometimes falls over.
+    const C = S.P.combat;
+    d.nextStun = true;
+    a.daze += C.stunBase * a.chin * M.susanDizzy;
+    if (S.rng.chance(M.susanFall)) {
+      setState(a, 'tumble'); a.tumbleMin = 0.7; a.nextStun = a.daze >= C.stunBase * a.chin;
+      a.spin = (H.sweep > 0 ? 1 : -1) * 9; a.vy -= 120;
+      emit(S, 'susanfall', { a: a.idx, x: a.x, y: a.y });
+    }
+  }
+}
+
+// One link of a suplex chain: over the top and into the sand, then the victim's chance to break out
+// before the next. Never unstoppable (the author): the chance grows each time and as the chainer tires.
+function chainLink(S, a, d) {
+  const M = S.P.mv1, H = a.hold, G = S.P.grapple;
+  const dmg = G.slamBase * 0.75 * (M.chainDmg / 7) * dmgMul(a, d, S.P) * staFactor(a);
+  a.sta = Math.max(0, a.sta - M.chainSta);
+  a.mvStats.chain = Math.max(a.mvStats.chain, H.chain);
+  S.lastActionT = S.t;
+  emit(S, 'suplexlink', { a: a.idx, b: d.idx, n: H.chain, dmg, x: d.x, y: Math.max(0, d.y - d.r) });
+  hurt(S, d, dmg, a.idx);
+  if (d.state === 'ko' || S.over) return;
+  d.daze += dmg * 1.4;
+  const p = M.chainBreak[Math.min(H.chain - 1, M.chainBreak.length - 1)] + 0.35 * (1 - staFactor(a)) + 0.05 * (d.heart - 1) / 0.1;
+  if (S.rng.chance(clamp(p, 0.15, 0.9))) {
+    const flip = d.sp.tailflip > 0.8 && d.sta > 18 && S.rng.chance(0.5);
+    emit(S, 'chainbreak', { a: d.idx, b: a.idx, n: H.chain, flip, x: d.x, y: d.y });
+    breakHold(S, a, 'escape');
+    if (flip) { d.sta -= 10; tailflip(S, d, true, flipWouldCross(S, d)); }
+    return;
+  }
+  // Again: a full turn over the top.
+  H.chain++;
+  H.theta0 = H.theta;
+  H.sweep = (H.sweep > 0 ? 1 : -1) * TAU;
+  H.pt = 0;
+  H.pdur = G.spinDur * dpow(2, 0.75) * 0.85;
+  emit(S, 'throwspin', { a: a.idx, b: d.idx, kind: 'suplex', turns: 0, chain: H.chain });
+}
+
+// The air (batch 2). A hit on a flying body keeps it up (the Air Juggle); the Seabed Spike drives it into the sand.
+function mvAirHit(S, a, d, name, juggle, hx, hy) {
+  const M = S.P.mv1;
+  if (name === 'spike') {
+    d.slamFlag = 1.4; d.thrownMul = S.P.impact.thrownMul * M.spikeImpact; d.spiked = true;
+    d.lastHitBy = a.idx; d.lastHitT = S.t;
+    emit(S, 'spike', { a: a.idx, b: d.idx, x: hx, y: hy });
+    return;
+  }
+  if (!juggle) return;
+  d.vy += S.mv.juggleLift * dpow(S.P.physics.massRef / d.mass, 0.35);
+  d.vx *= 0.55; // kept up, close to the juggler, not knocked away
+  if (d.state === 'tumble') d.tumbleMin = Math.max(d.tumbleMin, d.st + 0.6); // and too busy flying to right itself
+  d.juggleN = (d.juggleN || 1) + 1;
+  a.mvStats.juggle = Math.max(a.mvStats.juggle, d.juggleN);
+  if (d.juggleN >= M.juggleFrom) emit(S, 'airjuggle', { a: a.idx, b: d.idx, n: d.juggleN, x: hx, y: hy });
+}
+
+// ---------------------------------------------------------------- moves v1: round 1 (batch 3)
+
+// The Feint: the fake wind-up ends, and the real strike comes at once, quick. A fighter who bit on it has dropped
+// its guard (or is winding up a counter into it).
+function feintRelease(S, f, o) {
+  const P = S.P;
+  const real = f.sp.moves.haymaker && (!f.sp.moves.jab || S.rng.chance(0.55)) ? 'haymaker' : 'jab';
+  const baited = !!o.feintBait;
+  if (baited && o.guard > 0) o.guard = 0;
+  o.feintBait = false;
+  emit(S, 'feint', { a: f.idx, b: o.idx, baited, x: f.x, y: f.y });
+  f.move = real; f.moveHit = false; f.moveSerial = ++S.moveSerial;
+  f.sta -= P.moves[real].sta * 0.5;
+  setState(f, 'windup', P.moves[real].windup * windupScale(f) * 0.35);
+  aimAt(f, o);
+  emit(S, 'windup', { a: f.idx, b: o.idx, move: real, x: f.x, y: f.y, fromFeint: true });
+}
+
+// Called by the AI: a claw-catch is a guess at when the big one lands. Right, and the attacker is left wide open;
+// wrong, and the catcher eats it.
+export function startCatch(S, f, o) {
+  const M = S.P.mv1, sk = M.catchSkill[f.species] || 0.6;
+  const arrive = S.t + Math.max(0, o.sdur - o.st) + (o.move === 'charge' ? 0.18 : 0.04);
+  const guess = arrive + S.rng.gauss() * M.catchGuess / sk;
+  const half = M.catchWidth * sk / 2;
+  f.catching = { from: guess - half, to: guess + half, until: Math.max(arrive, guess) + 0.5, move: o.move };
+  f.plan = { kind: 'guard', t: 0, dur: f.catching.until - S.t, catch: true };
+  f.decideIn = f.catching.until - S.t;
+  emit(S, 'catchset', { a: f.idx, b: o.idx, move: o.move });
+}
+
+function clawCatch(S, a, d, name, hx, hy) {
+  const K = d.catching;
+  if (!K || S.t > K.until || (name !== 'haymaker' && name !== 'uppercut' && name !== 'charge')) return false;
+  d.catching = null;
+  if (S.t >= K.from && S.t <= K.to) {
+    setState(a, 'stagger', S.P.mv1.catchStagger);
+    a.vx *= 0.2; a.vy *= 0.2;
+    a.daze += S.P.combat.stunBase * a.chin * 0.35;
+    d.followUpT = S.t; S.lastActionT = S.t;
+    emit(S, 'clawcatch', { a: d.idx, b: a.idx, move: name, x: hx, y: hy });
+    return true;
+  }
+  emit(S, 'catchmiss', { a: d.idx, b: a.idx, move: name, early: S.t < K.from, x: hx, y: hy });
+  return false; // eats it
+}
+
+// A leap after a flying body (the Air Juggle, the Seabed Spike): a burst at where it will be, overshooting
+// upward by `above` so a spiker comes down on top.
+export function airLeap(S, f, o, above = 0) {
+  const M = S.P.mv1, lead = 0.3;
+  const tx = o.x + o.vx * lead - f.x, ty = o.y + Math.max(-200, o.vy) * lead + above - f.y, dl = dhypot(tx, ty) || 1;
+  const v = M.leap * S.mv.big * (0.75 + 0.25 * f.agility);
+  f.vx = tx / dl * v; f.vy = ty / dl * v;
+  f.leapT = S.t + M.leapTime;
+  f.sta = Math.max(0, f.sta - 7);
+  if ((tx >= 0 ? 1 : -1) !== f.facing) { f.facing = -f.facing; }
+  emit(S, 'leap', { a: f.idx, b: o.idx, x: f.x, y: f.y });
+}
+
+function airCatch(S, a, d, x, y) {
+  a.leapT = 0;
+  const name = a.sp.moves.uppercut ? 'uppercut' : 'jab';
+  a.move = name; a.moveHit = true; a.moveSerial = ++S.moveSerial;
+  const dx = d.x - a.x; a.aimX = (dx >= 0 ? 1 : -1) * 0.35; a.aimY = 0.94;
+  if ((dx >= 0 ? 1 : -1) !== a.facing) a.facing = -a.facing;
+  a.stats.attempts++;
+  setState(a, 'recover', 0.12);
+  applyHit(S, a, d, S.P.moves[name], x, y);
+  if (d.state === 'tumble' && a.sta > 12) { a.plan = { kind: 'pursue', t: 0, dur: 1.4, commit: true, move: null }; a.decideIn = 1.4; } // and again
+}
+
+// The Cannonball (shrimp): called by the AI when the shrimp reaches the surface going up. Out it goes, aimed to come
+// down over the opponent; back in the water it dives at it (a charge, with the ram's rules).
+export function cannonLaunch(S, f, o) {
+  const M = S.P.mv1, g = M.airG;
+  const vy = Math.max(f.vy, M.cannonUp * S.mv.big);
+  const air = 2 * vy / g;
+  setState(f, 'cannon');
+  f.breach = 'cannon'; f.vy = vy;
+  f.vx = clamp((o.x - f.x) / air, -500, 500);
+  f.lastCannonT = S.t;
+  S.lastActionT = S.t;
+  emit(S, 'cannon', { a: f.idx, b: o.idx, x: f.x, y: f.y });
+}
+
+function cannonDive(S, f) {
+  const o = opp(S, f), M = S.P.mv1;
+  const tx = o.x - f.x, ty = o.y - f.y, dl = dhypot(tx, ty) || 1;
+  f.breach = 0;
+  if (o.state === 'down' || o.state === 'ko' || S.over || S.count) { setState(f, 'recover', 0.4); return; }
+  f.facing = tx >= 0 ? 1 : -1;
+  setState(f, 'dash', M.cannonDash);
+  f.move = 'charge'; f.moveHit = false; f.moveSerial = ++S.moveSerial;
+  f.aimX = tx / dl; f.aimY = ty / dl; f.thrustMul = M.cannonThrust; f.cannon = true;
+  emit(S, 'dash', { a: f.idx, x: f.x, y: f.y });
+}
+
+// Every tick with S.mv: the breach (out of the water and back), the bowled shrimp, and the measure of every
+// flight for the Books (how far, how high, how many turns), handed out once the body lands or flies no more.
+// ---------------------------------------------------------------- moves v1: dirty moves and the ref
+
+// A dirty move landed (or a hold kept past the break). The crowd always sees it; the ref, some of the time.
+// Offences go warning, deduction, disqualification; a blatant first one goes straight to a deduction.
+function dirtyAct(S, a, d, kind, blatant) {
+  const R = S.ref, P1 = S.P.mv1;
+  if (kind === 'late') blatant = S.rng.chance(P1.blatant.late + (blatant && S.fighters[d.idx].state === 'getup' ? 0.3 : 0));
+  else if (kind !== 'holdon') blatant = S.rng.chance(P1.blatant[kind] || 0.2);
+  a.mvStats.dirty++;
+  const far = Math.min(1, dhypot(R.x - (a.x + d.x) * 0.5, R.y - (a.y + d.y) * 0.5) / S.P.arena.w);
+  const seen = S.rng.chance((blatant ? P1.refSeeBlatant : P1.refSee) * (1 - 0.4 * far));
+  emit(S, 'dirty', { a: a.idx, b: d.idx, kind, blatant, seen, x: d.x, y: d.y });
+  if (!seen) return;
+  const i = a.idx;
+  R.offences[i] += blatant && R.offences[i] === 0 ? 2 : 1;
+  R.lastCall = S.t; R.callOn = i;
+  const n = R.offences[i];
+  if (n === 1) { R.warned[i]++; emit(S, 'refwarn', { a: i, b: d.idx, kind, n: R.offences[i], x: a.x, y: a.y }); }
+  else if (n === 2) { R.deducted[i]++; emit(S, 'refdeduct', { a: i, b: d.idx, kind, blatant, n, x: a.x, y: a.y }); }
+  else { emit(S, 'refdq', { a: i, b: d.idx, kind, n, x: a.x, y: a.y }); endMatch(S, d.idx, 'DQ'); }
+}
+
+// What each dirty move does to the fighter it lands on. True when it has dealt with the hit.
+function dirtyHit(S, a, d, kind) {
+  const P1 = S.P.mv1;
+  if (d.state === 'held' || d.state === 'hold' || d.state === 'stunned') return false;
+  switch (kind) {
+    case 'poke': // the Eyestalk Poke: dazed and half blind for a moment
+      d.blindT = S.t + P1.blindTime;
+      setState(d, 'stagger', 0.45);
+      return true;
+    case 'yank': { // the Antenna Yank: off balance, and pulled toward the nearer line
+      const mid = S.ring ? (S.ring.left + S.ring.right) * 0.5 : S.P.arena.w * 0.5;
+      d.vx += (d.x < mid ? -1 : 1) * P1.yankPull * Math.sqrt(S.P.physics.massRef / d.mass);
+      setState(d, 'stagger', 0.55);
+      return true;
+    }
+    case 'leg': // Pulling a Leg: a trip, down into a tumble
+      setState(d, 'tumble'); d.tumbleMin = 0.45; d.vy = Math.max(d.vy, 200); d.spin = (S.rng.chance(0.5) ? 1 : -1) * 8;
+      d.nextStun = d.daze >= S.P.combat.stunBase * d.chin;
+      emit(S, 'tripped', { a: a.idx, b: d.idx, x: d.x, y: d.y });
+      return true;
+  }
+  return false; // the late hit is just a hit
+}
+
+// The ref: a striped fish in the background, keeping its distance, and swimming in to make a call.
+function refTick(S, dt) {
+  const R = S.ref, P1 = S.P.mv1, [A, B] = S.fighters;
+  const calling = S.t - R.lastCall < 1.4 && R.callOn !== undefined;
+  let tx, ty;
+  if (calling) { const f = S.fighters[R.callOn]; tx = f.x - f.facing * 90; ty = f.y + 70; }
+  else { tx = (A.x + B.x) * 0.5; ty = Math.min(S.P.arena.h * 0.8, Math.max(A.y, B.y) + 150); }
+  tx = clamp(tx, 60, S.P.arena.w - 60); ty = clamp(ty, 60, S.P.arena.h * 0.62); // mid-water, clear of the surface and the crowd
+  const dx = tx - R.x, dy = ty - R.y, dl = dhypot(dx, dy);
+  if (!calling && dl < P1.refLazy) R.idle = true; else if (dl > P1.refLazy * 1.6 || calling) R.idle = false;
+  const v = Math.min(dl, (calling ? P1.refCallSpeed : P1.refSpeed) * dt);
+  if (dl > 1 && !R.idle) { R.x += dx / dl * v; R.y += dy / dl * v; R.face = dx > 0 ? 1 : dx < 0 ? -1 : R.face; }
+}
+
+function mvTick(S, f) {
+  const P = S.P, Hh = P.arena.h;
+  if (f.breach) {
+    if (!f.inAir && f.y > Hh) { f.inAir = true; emit(S, 'breach', { a: f.flight ? f.flight.by : -1, b: f.idx, x: f.x, y: Hh, speed: f.vy, own: f.breach === 'cannon' }); }
+    else if (f.inAir && f.y < Hh) {
+      f.inAir = false;
+      emit(S, 'splashdown', { a: f.idx, x: f.x, y: Hh, speed: -f.vy, own: f.breach === 'cannon' });
+      if (f.breach === 'cannon' && f.state === 'cannon') cannonDive(S, f);
+      f.breach = 0;
+    }
+    if (f.breach === 'launch' && !f.inAir && f.state !== 'tumble') f.breach = 0;
+  }
+  if (f.bowl && f.state !== 'tumble') f.bowl = 0;
+  if (f.catching && (S.t > f.catching.until || (f.state !== 'free' && f.state !== 'turn'))) f.catching = null;
+  if (f.feintBait && S.t - (f.feintBaitT || 0) > 1.2) f.feintBait = false;
+  if (f.juggleN && (f.state !== 'tumble' || f.grounded)) f.juggleN = 0;
+  if (f.cannon && f.state !== 'dash') f.cannon = false;
+  if (f.state === 'cannon' && !f.inAir && f.st > 0.5) setState(f, 'recover', 0.3); // never left the water
+  const F = f.flight;
+  if (F) {
+    if (f.y > F.peak) F.peak = f.y;
+    const landed = f.grounded || f.state !== 'tumble' || S.t - F.t0 > 6;
+    if (landed && S.t - F.t0 > 0.1) {
+      f.flight = null;
+      emit(S, 'flight', { a: F.by, b: f.idx, kind: F.kind, dist: Math.abs(f.x - F.x0), height: Math.max(0, F.peak - F.y0), peak: F.peak, turns: F.turns, x: f.x, y: f.y });
+      const B = S.mvBest || (S.mvBest = { throw: [0, -1], launch: [0, -1] }), dist = Math.abs(f.x - F.x0), up = Math.max(0, F.peak - F.y0);
+      if (F.by >= 0 && dist > B.throw[0]) B.throw = [dist, F.by];
+      if (F.by >= 0 && up > B.launch[0]) B.launch = [up, F.by];
+    }
+  }
+}
+
 function doSlam(S, a, d) {
   const G = S.P.grapple;
   const speed = Math.max(-a.vy, 0) + 80;
-  const dmg = (G.slamBase + G.slamK * speed) * dmgMul(a, d, S.P) * staFactor(a);
+  const bomb = S.mv && a.hold && a.hold.bomb;
+  const dmg = (G.slamBase + G.slamK * speed) * dmgMul(a, d, S.P) * staFactor(a) * (bomb ? S.P.mv1.powerbombMul : 1);
+  if (bomb) emit(S, 'powerbombhit', { a: a.idx, b: d.idx, speed, dmg, x: d.x, y: Math.max(0, d.y - d.r) });
   a.hold = null; d.hold = null;
   setState(a, 'recover', 0.5);
   a.vy = Math.abs(a.vy) * 0.25 + 60;
@@ -969,7 +1367,7 @@ export function edgeRoom(S, f) {
 function checkRingOut(S) {
   const grace = S.P.ring.outGrace, dt = 1 / S.P.tick;
   const outs = S.fighters.map((f) => {
-    const o = f.state === 'ko' ? 0 : outOfRing(S, f);
+    const o = f.state === 'ko' || f.inAir ? 0 : outOfRing(S, f); // (moves v1: out of the water is not out of the ring until it comes down)
     f.outT = o ? (f.outT || 0) + dt : 0;
     return f.outT >= grace - 1e-9 ? o : 0;
   });
@@ -999,6 +1397,12 @@ function checkRingOut(S) {
 
 function integrate(S, f, dt) {
   const P = S.P, ph = P.physics;
+  if (f.inAir) {
+    // Out of the water (moves v1): only the open air's gravity, no swimming and no drag.
+    f.vy -= P.mv1.airG * dt;
+    f.x += f.vx * dt; f.y += f.vy * dt;
+    return;
+  }
   let ax = 0, ay = 0;
   let mass = f.mass, sink = f.sp.sink;
   let partner = null;
@@ -1019,6 +1423,8 @@ function integrate(S, f, dt) {
   const spd = dhypot(f.vx, f.vy);
   let drag = f.sp.drag * (f.state === 'tumble' ? ph.tumbleDragScale : 1);
   if (partner) drag *= 1.3;
+  if (f.breach && f.vy > 0) drag *= P.mv1.breachDrag; // a breaching body carries to the surface
+  if (f.leapT && S.t < f.leapT) drag *= P.mv1.leapDrag; // a leap carries
   const k = ph.dragLin * drag + ph.dragQuad * drag * spd;
   ax -= f.vx * k; ay -= f.vy * k;
   f.vx += ax * dt; f.vy += ay * dt;
@@ -1045,6 +1451,11 @@ function resolveFighters(S, withImpulse) {
   A.x -= nx * pen * sa; A.y -= ny * pen * sa;
   B.x += nx * pen * (1 - sa); B.y += ny * pen * (1 - sa);
   if (!withImpulse) return;
+  if (S.mv) {
+    // Moves v1: a leaper meeting the flying body it leapt at hits it, there and then (the Air Juggle).
+    const lp = [A, B].find((f) => f.leapT && S.t < f.leapT && opp(S, f).state === 'tumble' && CONTROLLED.has(f.state));
+    if (lp) { airCatch(S, lp, opp(S, lp), (q.cx1 + q.cx2) / 2, (q.cy1 + q.cy2) / 2); return; }
+  }
   const vrel = (B.vx - A.vx) * nx + (B.vy - A.vy) * ny;
   if (vrel >= 0) return;
   const closing = -vrel;
@@ -1063,8 +1474,10 @@ function resolveFighters(S, withImpulse) {
     const ex = closing - R.safe;
     const massShare = 2 * agg.mass / (agg.mass + vic.mass);
     const blocked = vic.guard > 0 && vic.state === 'free';
+    if (S.mv && rammer && vic.catching && clawCatch(S, rammer, vic, 'charge', (q.cx1 + q.cx2) / 2, (q.cy1 + q.cy2) / 2)) return;
     let dmg = R.dmgK * ex * massShare * dmgMul(agg, vic, S.P);
     if (rammer && vic.state === 'windup') dmg *= S.P.combat.counterMul;
+    if (rammer && rammer.cannon) { dmg *= S.P.mv1.cannonRam; emit(S, 'cannonhit', { a: agg.idx, b: vic.idx, dmg, x: vic.x, y: vic.y }); rammer.cannon = false; }
     if (blocked) dmg *= 0.5;
     const selfDmg = R.dmgK * ex * Math.min(1.2, 2 - massShare) * R.selfShare / dpow(agg.tough, S.P.combat.powerExp);
     const wasStunned = vic.state === 'stunned';
@@ -1112,7 +1525,8 @@ function resolveArena(S, f, withImpulse) {
     const minY = Math.min(c.y1, c.y2) - c.r, maxY = Math.max(c.y1, c.y2) + c.r;
     const minX = Math.min(c.x1, c.x2) - c.r, maxX = Math.max(c.x1, c.x2) + c.r;
     if (minY + shiftY < 0) { shiftY = -minY; floorPen = true; if (b !== f) heldFloor = true; }
-    if (maxY + shiftY > Hh) shiftY = Math.min(shiftY, Hh - maxY);
+    if (b.breach) { if (maxY + shiftY > Hh + P.mv1.skyMax) shiftY = Math.min(shiftY, Hh + P.mv1.skyMax - maxY); } // open air over the water
+    else if (maxY + shiftY > Hh) shiftY = Math.min(shiftY, Hh - maxY);
     if (minX + shiftX < 0) shiftX = -minX;
     if (maxX + shiftX > W) shiftX = Math.min(shiftX, W - maxX);
   }
@@ -1137,12 +1551,26 @@ function resolveArena(S, f, withImpulse) {
       if (-f.vy > impactSpeed) { impactSpeed = -f.vy; surface = 'floor'; iy = 0; }
       f.vy = -f.vy * (impactSpeed > 120 ? rest : 0);
     }
-    const fr = dexp(-Ar.floorFriction * (f.ci > 0.2 ? 0.25 : 1) / P.tick);
-    f.vx *= fr;
+    if (f.bowl > 0 && f.state === 'tumble' && withImpulse && impactSpeed > 40) {
+      // The Bowling Ball (moves v1): a curled shrimp bounces on along the sand instead of stopping.
+      f.vy = impactSpeed * P.mv1.bowlBounce + 150; f.vx *= 0.93; f.bowl--;
+      emit(S, 'bowlbounce', { a: f.idx, x: f.x, y: 0, left: f.bowl, speed: Math.abs(f.vx) });
+    } else {
+      const fr = dexp(-Ar.floorFriction * (f.ci > 0.2 ? 0.25 : 1) / P.tick);
+      f.vx *= fr;
+    }
   } else f.grounded = false;
-  if (shiftY < 0 && f.vy > 0) {
+  if (shiftY < 0 && f.vy > 0 && f.breach) f.vy = 0; // the top of the sky (never reached in practice)
+  else if (shiftY < 0 && f.vy > 0) {
     if (f.vy > impactSpeed) { impactSpeed = f.vy; surface = 'surface'; iy = Hh; }
     f.vy = -f.vy * Ar.surfaceRestitution;
+  }
+  if (f.inAir && shiftX !== 0 && f.vx * shiftX < 0) {
+    // Moves v1: out of the water the glass gives a feeble bounce and the body flops, limp, down the pane.
+    const sp = Math.abs(f.vx);
+    f.vx = -f.vx * P.mv1.glassBounce; f.vy = Math.min(f.vy, 0) * 0.5;
+    if (withImpulse) glassFlop(S, f, sp, shiftX > 0 ? 0 : W);
+    shiftX = 0;
   }
   if (shiftX > 0 && f.vx < 0) {
     if (-f.vx > impactSpeed) { impactSpeed = -f.vx; surface = 'wall'; ix = 0; }
@@ -1159,6 +1587,15 @@ function resolveArena(S, f, withImpulse) {
   }
 }
 
+function glassFlop(S, f, speed, x) {
+  const by = f.flight ? f.flight.by : f.lastHitBy;
+  const dmg = Math.min(10, speed * 0.008) / dpow(f.tough, S.P.combat.powerExp);
+  if (f.state !== 'tumble' && f.state !== 'ko') setState(f, 'tumble');
+  f.tumbleMin = Math.max(f.tumbleMin, f.st + 0.8); f.spin *= 0.15; f.flop = S.t;
+  emit(S, 'glassflop', { a: by, b: f.idx, x, y: f.y, speed, dmg });
+  if (speed > 150) hurt(S, f, dmg, by >= 0 && by !== f.idx ? by : -1);
+}
+
 function impact(S, f, surface, speed, x, y) {
   const I = S.P.impact;
   if (speed > I.fxMin) emit(S, 'impactfx', { a: f.idx, surface, speed, x, y });
@@ -1170,6 +1607,7 @@ function impact(S, f, surface, speed, x, y) {
   const thrown = f.slamFlag > 0;
   const dmg = I.dmgK * ex * ex / dpow(f.tough, S.P.combat.powerExp) * (thrown ? (f.thrownMul || I.thrownMul) : 1);
   const by = thrown || S.t - f.lastHitT < 2.5 ? f.lastHitBy : -1;
+  if (f.spiked) { f.spiked = false; if (surface === 'floor') emit(S, 'spikeland', { a: by, b: f.idx, speed, dmg, x, y: 0 }); }
   const wasStunned = f.state === 'stunned';
   emit(S, 'wallhit', { a: by, b: f.idx, surface, speed, dmg, x, y, selfInflicted: !vulnerable });
   hurt(S, f, dmg, by);
@@ -1213,7 +1651,7 @@ function decision(S) {
   const cards = [];
   let wa = 0, wb = 0;
   for (let j = 0; j < 3; j++) {
-    const sc = S.fighters.map((f) => f.stats.dmg + f.stats.kds * B.kdPoints + f.stats.landed * B.landedPoints + S.rng.gauss() * B.judgeNoise);
+    const sc = S.fighters.map((f) => f.stats.dmg + f.stats.kds * B.kdPoints + f.stats.landed * B.landedPoints + S.rng.gauss() * B.judgeNoise - (S.ref ? S.ref.deducted[f.idx] * B.kdPoints : 0));
     const ca = Math.round(60 + sc[0] / 3), cb = Math.round(60 + sc[1] / 3);
     cards.push([ca, cb]);
     if (ca > cb) wa++; else if (cb > ca) wb++;
@@ -1236,6 +1674,18 @@ function endMatch(S, winner, method, cards = null) {
   S.result = { winner, method, t: S.t, cards };
   emit(S, 'end', { a: winner, b: winner >= 0 ? 1 - winner : -1, method, cards });
   for (const f of S.fighters) if (f.hold) breakHold(S, f.state === 'hold' ? f : opp(S, f), 'end');
+}
+
+// Moves v1: what a bout with the new moves puts in the Books (null without them). Distances in centimetres, the tank
+// taken as 140 cm across (the author, 10 Dec 2026); each [value, by whom] or [corner a, corner b].
+export function mvRecord(S) {
+  if (!S.mv) return null;
+  const cm = (v) => Math.round(v / (S.P.arena.w / 140)), B = S.mvBest || { throw: [0, -1], launch: [0, -1] }, two = (k) => S.fighters.map((f) => f.mvStats[k]);
+  return {
+    throw: [cm(B.throw[0]), B.throw[1]], launch: [cm(B.launch[0]), B.launch[1]],
+    spins: two('spins'), juggle: two('juggle'), chain: two('chain'), dirty: two('dirty'),
+    warn: [...S.ref.offences], ded: [...S.ref.deducted],
+  };
 }
 
 // A short, stable fingerprint of the state, for determinism checks.

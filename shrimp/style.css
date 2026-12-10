@@ -67,5 +67,10 @@ body.embed header { flex: none; }
 body.embed main { flex: 1 1 auto; min-height: 0; padding: 8px; align-items: stretch; }
 body.embed .stage { container-type: size; display: flex; align-items: center; justify-content: center; }
 body.embed canvas { width: min(100cqw, calc(100cqh * 1400 / 840)); height: auto; }
+/* Jerry's pass (10 Dec): the occasion's title over the tank, not the stage: as wide as the tank is drawn, its size from that
+   width, and two even lines where one won't fit ("THE WEEKLY CARD: THE MAIN EVENT" ran past the tank at 1280×800) */
+body.embed .occ { --tw: min(100cqw, calc(100cqh * 1400 / 840)); left: 50%; right: auto; width: var(--tw); margin-left: calc(var(--tw) / -2); padding: 0 12px; box-sizing: border-box; }
+body.embed .occ .o1 { font-size: clamp(13px, calc(var(--tw) * 0.04), 44px); text-wrap: balance; }
+body.embed .occ.final .o1 { font-size: clamp(15px, calc(var(--tw) * 0.05), 58px); }
 body.embed .booth { flex-basis: 300px; height: auto; min-height: 0; }
 @media (max-width: 899px) { body.embed .booth { display: none; } }

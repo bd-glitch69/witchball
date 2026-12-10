@@ -1,0 +1,1 @@
+function e(e){return Math.round(e*9/5+32)}function t(t){return`${e(t)}°F`}export{t};

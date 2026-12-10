@@ -8,7 +8,7 @@
 </head>
 <body>
 <header>
-  <h1>SHRIMP BOXING <small>basin sandbox v0.07</small></h1>
+  <h1>SHRIMP BOXING <small>basin sandbox v0.07 · moves v1</small></h1>
   <div class="controls">
     <label>Seed <input id="seed" type="text" size="10" spellcheck="false"></label>
     <button id="go" title="Start this seed">Fight</button>
@@ -31,6 +31,12 @@
     <label title="Standard: out of the ring loses. Enclosed: the whole tank, no ring-outs.">Rules
       <select id="rules">
         <option value="standard">Standard ring</option><option value="enclosed">Enclosed tank</option>
+      </select>
+    </label>
+    <label title="The new moves (SHRIMP_MOVES.md). Off: the fights exactly as shipped.">Moves
+      <select id="moves">
+        <option value="off">Off (as shipped)</option><option value="tame">Toned down</option>
+        <option value="asis">As is</option><option value="crazy">Crazier</option>
       </select>
     </label>
     <button id="copy" title="Copy a link to this bout">Copy link</button>
