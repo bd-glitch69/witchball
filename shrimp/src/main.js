@@ -53,6 +53,8 @@ function readHash() {
   if (bk && /^(basin|world|weekend|tournament).html(#.*)?$/.test(bk)) setup.back = bk;
   // la / lb: a specimen descriptor from the lab (appearance only; the fighter
   // seed still decides the fighter).
+  // ga / gb: each corner's grade (kyu/dan) from the Basin, for the header only.
+  setup.grades = ['ga', 'gb'].map((k) => (h.get(k) || '').slice(0, 20));
   ['la', 'lb'].forEach((k, i) => {
     if (!h.get(k)) return;
     try { const g = decodeLook(h.get(k)); if (g.species === setup.corners[i].species) setup.corners[i].look = g; } catch { /* ignore a bad descriptor */ }
@@ -144,7 +146,7 @@ function renderCards() {
     const keys = i === 0 ? ['W', 'A', 'S', 'D'] : ['↑', '←', '↓', '→'];
     el.innerHTML = `
       <h3>${esc(d.name)}${d.epithet ? ` <small style="font:italic 13px Georgia;color:#c9b48c">${esc(d.epithet)}</small>` : ''}</h3>
-      <div class="sub">${i ? 'Blue' : 'Red'} corner · ${sp.label}, ${sp.weightClass} · of ${esc(d.origin)} · record ${d.record.w}-${d.record.l} ·
+      <div class="sub">${i ? 'West' : 'East'} corner · ${sp.label}, ${sp.weightClass} · of ${esc(d.origin)} · record ${d.record.w}-${d.record.l} ·
         size ${(d.attrs.size * 100).toFixed(0)}% · ${f.mass.toFixed(2)} units of mass${d.world ? ` · age ${d.world.age} yrs` : ` · fighter #${c.fseed}`}</div>
       <div class="row species">${SPECIES.map((s) => `<button data-c="${i}" data-sp="${s}" class="${s === c.species ? 'on' : ''}">${P.species[s].label}</button>`).join('')}
         <button data-c="${i}" data-reroll="1" title="Same species, new attributes">Reroll fighter</button></div>
@@ -201,11 +203,11 @@ function hears(corner) {
 
 function showHint() {
   const h = $('hint');
-  const red = 'the red corner with <b>W A S D</b>', blue = 'the blue corner with the <b>arrow keys</b>';
+  const red = 'the east corner with <b>W A S D</b>', blue = 'the west corner with the <b>arrow keys</b>';
   const ring = setup.rules === 'standard' ? ' Standard rules: wholly out of the ring loses.' : ' Enclosed tank: no ring-outs, the glass is the only edge.';
   h.classList.toggle('muted', setup.enc === 'off');
   h.innerHTML = setup.enc === 'off' ? 'Encouragement is <b>off</b>: pure AI, nothing you press reaches either fighter.' + ring
-    : 'Encourage ' + (setup.enc === 'both' ? red + ', ' + blue : setup.enc === 'red' ? red + ' (blue is not listening)' : blue + ' (red is not listening)') + '. They hear you, and do what they like.' + ring;
+    : 'Encourage ' + (setup.enc === 'both' ? red + ', ' + blue : setup.enc === 'red' ? red + ' (west is not listening)' : blue + ' (east is not listening)') + '. They hear you, and do what they like.' + ring;
 }
 
 function encourage(corner, dir) {
@@ -292,6 +294,7 @@ readHash();
 }
 renderer = new Renderer($('tank'), P);
 renderer.embed = setup.embed;
+renderer.grades = setup.grades && setup.grades.some(Boolean) ? setup.grades : null;
 // Each fighter's looks: a lab specimen if one was brought in, else seeded from the fighter seed.
 renderer.lookFor = (f) => { const c = setup.corners[f.idx]; return c.look || genomeFor(c.species, hash32('fighter-look', c.fseed)); };
 // Game addition (presentation only): the page framing this one may lend the tank a stage (the hub's open-air tank, an

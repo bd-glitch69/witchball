@@ -7,15 +7,17 @@
   <script>
     // the app opening (the first page of this session): the logo stays a moment (src/splash.ts)
     try { if (!sessionStorage.getItem("witchball-splash")) { sessionStorage.setItem("witchball-splash", "1"); document.documentElement.classList.add("launch"); } } catch { /* no storage: only a slow load shows it */ }
+    // back from the match screen (UX-026): the hub comes back without the logo over it (a later long load still shows it)
+    try { const r = document.referrer ? new URL(document.referrer) : null; if (r && r.origin === location.origin && /\/(index|review)\.html$/.test(r.pathname)) document.documentElement.classList.add("from-match"); } catch { /* no referrer: as before */ }
   </script>
-  <script type="module" crossorigin src="./assets/hub-sVTAbhxe.js"></script>
+  <script type="module" crossorigin src="./assets/hub-C0EeDWy6.js"></script>
   <link rel="modulepreload" crossorigin href="./assets/season-C7qkaQeB.js">
   <link rel="modulepreload" crossorigin href="./assets/src-Ja5VXW85.js">
-  <link rel="modulepreload" crossorigin href="./assets/lifeplaces-Cjy1PYxU.js">
-  <link rel="modulepreload" crossorigin href="./assets/storm-BD09B_c6.js">
-  <link rel="modulepreload" crossorigin href="./assets/kinds-BiwZeS58.js">
-  <link rel="stylesheet" crossorigin href="./assets/storm-BOCobobs.css">
-  <link rel="stylesheet" crossorigin href="./assets/hub-CncArmK2.css">
+  <link rel="modulepreload" crossorigin href="./assets/lifeplaces-CliB8zXq.js">
+  <link rel="modulepreload" crossorigin href="./assets/storm-BV8Mllcq.js">
+  <link rel="modulepreload" crossorigin href="./assets/kinds-8sb9kRtP.js">
+  <link rel="stylesheet" crossorigin href="./assets/storm-Bg_xVc6b.css">
+  <link rel="stylesheet" crossorigin href="./assets/hub-BM4H58z2.css">
 
   <link rel="manifest" href="./manifest.webmanifest" />
   <meta name="theme-color" content="#000000" />
@@ -26,10 +28,10 @@
   <meta name="apple-mobile-web-app-title" content="Witchball" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("./sw.js"));</script>
-  <meta name="swm-release" content="Alpha 0.4" />
-  <meta name="swm-build" content="2c7c45bfeb37" />
+  <meta name="swm-release" content="Alpha 0.5" />
+  <meta name="swm-build" content="ff1be7914e81" />
   <script>addEventListener("DOMContentLoaded", () => {
-    const text = "Witchball Alpha 0.4 · build 2c7c45bfeb37";
+    const text = "Witchball Alpha 0.5 · build ff1be7914e81";
     const sp = document.getElementById("splash");
     if (sp) { const v = document.createElement("span"); v.className = "ver"; v.textContent = text; v.style.cssText = "position:absolute;left:0;right:0;bottom:max(3vh,calc(env(safe-area-inset-bottom) + 6px));text-align:center;color:#5f5c56;font:11px/1.4 system-ui,sans-serif;letter-spacing:.06em"; sp.appendChild(v); }
     const app = document.getElementById("app");

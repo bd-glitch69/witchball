@@ -38,7 +38,7 @@ const REGION_LINES = {
 
 const LINES = {
   bell: {
-    pbp: ['{A} of {OA} in the red corner. {B} of {OB} in the blue. The basin is still. And there is the bell.',
+    pbp: ['{A} of {OA} in the east corner. {B} of {OB} in the west. The basin is still. And there is the bell.',
       'The water is drawn, the salt is checked, and the referee has the net. {A} against {B}. We are underway.',
       'Ladies and gentlemen, from {VENUE}: {A}, {SA}, against {B}, {SB}. Bell.'],
     col: ['I saw {A}\'s handler feed it a whole mussel this morning. That is preparation, Percival.',
@@ -48,7 +48,7 @@ const LINES = {
   matchup: {
     shrimpVlobster: ['Giving away four and a half times the body weight. {S} will need the snapper and the legs tonight.',
       'The {L} only needs to land once. The shrimp needs to land all night.'],
-    same: ['Two {SA}s. No excuses, no tricks of the body. This is about heart.',
+    same: ['Two {SAS}. No excuses, no tricks of the body. This is about heart.',
       'Like against like. Whoever wants it more.'],
     crayVlobster: ['The crayfish will want to get inside and wrestle. The lobster will want it out at the end of that crusher.'],
     shrimpVcray: ['Speed against grip. If the crayfish gets hold, the shrimp is going on a journey.'],
@@ -214,6 +214,8 @@ export class Commentary {
     return {
       A: fa ? fa.name : '', B: fb ? fb.name : '',
       SA: fa ? fa.sp.label.toLowerCase() : '', SB: fb ? fb.sp.label.toLowerCase() : '',
+      // the plural (the ticket session, UX-027: "Two crayfish", not "crayfishs"): shrimp and crayfish as they are, lobsters
+      SAS: fa ? ((l) => (/(shrimp|fish)$/.test(l) ? l : `${l}s`))(fa.sp.label.toLowerCase()) : '',
       OA: fa ? fa.def.origin : '', OB: fb ? fb.def.origin : '',
       VENUE: this.venue,
       PART: this.rng.pick(PARTS),
@@ -342,7 +344,7 @@ export class Commentary {
         case 'encourage':
           if (S.t - this.lastEncT[e.a] > 5) {
             this.lastEncT[e.a] = S.t;
-            c.C = e.a === 0 ? 'red' : 'blue';
+            c.C = e.a === 0 ? 'east' : 'west'; // the corners are east and west (the author, 10 Dec 2026)
             this.say(S, 'pbp', L.encourage[e.key], c, 1);
           }
           break;

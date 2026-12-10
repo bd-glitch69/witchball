@@ -851,7 +851,12 @@ export class Renderer {
     ctx.fillStyle = '#f5e9c8';
     ctx.fillText(f.name.toUpperCase(), x0, y0 + 2);
     ctx.font = '600 11px sans-serif'; ctx.fillStyle = CORNER_SOFT[corner];
-    const tag = `${corner ? 'BLUE' : 'RED'} CORNER · ${f.sp.label.toUpperCase()} · ${f.def.origin.toUpperCase()}`;
+    // East and west, then the grade, then the kind (the author, 10 Dec 2026: "instead of 'red corner' or 'blue corner' have it say
+    // east and west corner, then their rank, and then if they're lobster/cray/shrimp"); the colours stay. The grade comes
+    // from the Basin (this.grades); without one (the prototype's own page) the origin closes the line, as before.
+    const g = this.grades && this.grades[corner];
+    const tag = g ? `${corner ? 'WEST' : 'EAST'} CORNER · ${g.toUpperCase()} · ${f.sp.label.toUpperCase()}`
+      : `${corner ? 'WEST' : 'EAST'} CORNER · ${f.sp.label.toUpperCase()} · ${f.def.origin.toUpperCase()}`;
     ctx.fillText(tag, x0 + dir * 0, y0 + 16);
     // No health or stamina bars (7 Dec): eyes on the fight. Knockdown pips stay.
     const w = 520, x = right ? x0 - w : x0;
