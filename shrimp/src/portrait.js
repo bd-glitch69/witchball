@@ -12,11 +12,12 @@ const PT_OFF = { lobster: [-0.25, 0.25], crayfish: [-0.6, 0.2], shrimp: [0.1, 0.
 export const PT_BLANK = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
 
 // size: the fighter's size factor (0.8..1.28): bigger individuals fill more of the frame.
-export function drawPortrait(species, lookSeed, size = 1, cw = 300, chh = 200) {
+// look (optional, a game addition): a whole look genome (a bred fighter's) in place of the seed's.
+export function drawPortrait(species, lookSeed, size = 1, cw = 300, chh = 200, look = null) {
   const cv = document.createElement('canvas');
   cv.width = cw; cv.height = chh;
   const ctx = cv.getContext('2d');
-  const g = genomeFor(species, lookSeed);
+  const g = look || genomeFor(species, lookSeed);
   const [L, T] = PT_FIT[species];
   const hl = Math.min(cw * 0.94 / L, chh * 0.9 / T) * (0.8 + 0.2 * Math.min(1, Math.max(0, (size - 0.8) / 0.48)));
   const anim = new Animator();
@@ -47,7 +48,7 @@ export class PortraitGallery {
       if (this.urls.has(key)) continue;
       const d = this.describe(key);
       if (!d) continue;
-      const url = drawPortrait(d.species, d.lookSeed, d.size);
+      const url = drawPortrait(d.species, d.lookSeed, d.size, undefined, undefined, d.look || null);
       this.urls.set(key, url);
       for (const im of document.querySelectorAll(`img[data-pid="${key}"]`)) im.src = url;
     }

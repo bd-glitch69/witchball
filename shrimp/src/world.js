@@ -102,12 +102,28 @@ export function stageOf(f, week) {
 }
 
 // What a past bout needs to rebuild a fighter exactly: its record as it stood.
-export function snapOf(f) { return { w: f.rec.w, l: f.rec.l, d: f.rec.d, koLost: f.rec.koLost }; }
+// Stable v1 (a game addition): a fighter with its own numbers (f.gen: owned, trained or bred) keeps them as they stood too.
+export function snapOf(f) {
+  const s = { w: f.rec.w, l: f.rec.l, d: f.rec.d, koLost: f.rec.koLost };
+  if (f.gen) s.g = { attrs: { ...f.gen.attrs }, tend: { ...f.gen.tend }, cond: f.gen.cond ?? 1, hue: f.gen.hue };
+  return s;
+}
+
+// Stable v1: the fighter's own numbers (f.gen, as of the snap) in place of its seed's. Without f.gen, the seed's.
+function baseOf(f, snap) {
+  const base = generateFighter(f.species, f.fseed);
+  const g = snap && snap.g ? snap.g : f.gen;
+  if (!g) return base;
+  const attrs = { ...g.attrs }, c = g.cond ?? 1;
+  // condition (care, neglect): the wind, the legs and the punch go first
+  if (c !== 1) { attrs.stamina *= c; attrs.speed *= 0.5 + 0.5 * c; attrs.power *= 0.5 + 0.5 * c; }
+  return { ...base, attrs, tend: { ...g.tend }, hue: g.hue ?? base.hue };
+}
 
 // The fighter definition the simulation fights with, as of a given week
 // (snap: the record as it stood then; default: now).
 export function fighterDefAt(f, week, snap = snapOf(f)) {
-  const base = generateFighter(f.species, f.fseed);
+  const base = baseOf(f, snap);
   const m = primeFactor(f, week);
   const a = { ...base.attrs };
   a.speed *= m; a.agility *= m; a.stamina *= m;
@@ -140,7 +156,7 @@ const TEND_TAGS = {
 };
 
 export function personality(f) {
-  const d = generateFighter(f.species, f.fseed), sp = PARAMS.species[f.species];
+  const d = baseOf(f, null), sp = PARAMS.species[f.species];
   const tags = [];
   const rel = Object.keys(TEND_TAGS).map((k) => [d.tend[k] - sp.tend[k], k]).sort((x, y) => y[0] - x[0]);
   if (rel[0][0] > 0.06) tags.push(TEND_TAGS[rel[0][1]]);
@@ -211,7 +227,8 @@ function lifeEvents(W) {
       continue;
     }
     if (f.status !== 'active' || W.week < f.debut) continue;
-    if (age > f.peakEnd) {
+    // Stable v1: a fighter someone keeps retires when its owner says so, not on the Basin's dice
+    if (age > f.peakEnd && !f.kept) {
       const m = primeFactor(f, W.week);
       const last = f.bouts.slice(-3).map((b) => W.bouts[b]).filter(Boolean);
       const losing = last.length === 3 && last.every((b) => b.win !== (b.a === f.id ? 0 : 1));
@@ -265,7 +282,8 @@ function canMeet(W, a, b, freak) {
 // Make this week's card (without fighting it). Bouts: [{a, b, main, title, seed}].
 export function makeCard(W) {
   const r = new RNG(hash32('card', W.seed, W.week));
-  const pool = activeFighters(W).filter((f) => f.restUntil <= W.week);
+  // (stable v1: a kept fighter its owner hasn't entered stays off the card)
+  const pool = activeFighters(W).filter((f) => f.restUntil <= W.week && !f.hold);
   const used = new Set();
   const bouts = [];
   const n = Math.min(r.int(WORLD.cardSize[0], WORLD.cardSize[1]), Math.floor(pool.length / 2));
@@ -295,6 +313,19 @@ export function makeCard(W) {
     main = best;
   }
   if (main) { used.add(main.a.id); used.add(main.b.id); }
+  // (stable v1: a fighter a player keeps and has entered is booked: the nearest-rated opponent it can fairly meet,
+  // not another of the player's, longest-waiting first, up to the card's size. No dice, so a Basin with no such
+  // fighter draws exactly as before.)
+  const entered = pool.filter((f) => f.kept && !used.has(f.id));
+  if (entered.length) {
+    entered.sort((x, y) => x.restUntil - y.restUntil || x.id - y.id);
+    for (const a of entered) {
+      if (used.has(a.id) || bouts.length >= n - (main ? 1 : 0)) continue;
+      let b = null;
+      for (const o of ranked) if (!o.kept && !used.has(o.id) && canMeet(W, a, o, false) && (!b || Math.abs(o.elo - a.elo) < Math.abs(b.elo - a.elo))) b = o;
+      if (b) { used.add(a.id); used.add(b.id); bouts.push({ a: a.id, b: b.id, freak: false, booked: true }); }
+    }
+  }
   // The undercard: near neighbours in the rankings, with some shuffling.
   const order = ranked.filter((f) => !used.has(f.id)).map((f) => [f.elo + r.gauss() * 90, f]).sort((x, y) => y[0] - x[0]).map((x) => x[1]);
   for (let i = 0; i < order.length && bouts.length < n - (main ? 1 : 0); i++) {

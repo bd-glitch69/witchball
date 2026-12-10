@@ -1118,6 +1118,8 @@ export class Renderer {
     // so the head moves and the tail stays put.
     const chd = D && D.tw ? { ...ch, curl: ch.curl - D.tw / 2.85 } : ch;
     const rig = rigFor(f.species), Wm = rig.draw(ctx, chd, this.kits[f.idx]);
+    // overFighter (optional, set by a page that frames the viewer): drawn over the fighter in its own frame, looks only
+    if (this.overFighter) this.overFighter(ctx, f, rig, Wm);
     // Out cold: X for eyes, drawn over the illustration's own eye.
     if (f.state === 'ko') {
       const m = Wm[rig.index.get('carapace')], E = eyeOf(f.species);
