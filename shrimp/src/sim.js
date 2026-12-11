@@ -763,7 +763,7 @@ function holdUpdate(S, a, d, dt) {
   a.sta -= P.stamina.holdCost * dt / a.endurance;
   switch (H.phase) {
     case 'grip':
-      if (H.heldOn === 1) { hurt(S, d, P.grapple.squeezeDps * 0.6 * dt, a.idx); d.sta -= P.grapple.squeezeStaDrain * 0.5 * dt; }
+      if (H.heldOn === 1) { hurt(S, d, P.grapple.squeezeDps * 0.6 * dt, a.idx); d.sta -= P.grapple.squeezeStaDrain * 0.5 * dt; if (!a.hold) return; } // (Alpha 0.8.5.2: a hold-on squeeze that knocks it out has ended the hold)
       if (H.pt >= H.pdur && S.mv && !H.heldOn && S.rng.chance(clamp(P.mv1.holdOn * 0.5 * a.dirt * a.dirt * S.mv.dirt, 0, 0.8))) {
         // Moves v1, Holding On: the ref calls the break, and a dirty fighter hangs on and squeezes anyway.
         H.heldOn = 1; H.pdur += P.mv1.holdOnTime;
