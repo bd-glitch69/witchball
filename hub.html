@@ -10,14 +10,14 @@
     // back from the match screen (UX-026): the hub comes back without the logo over it (a later long load still shows it)
     try { const r = document.referrer ? new URL(document.referrer) : null; if (r && r.origin === location.origin && /\/(index|review)\.html$/.test(r.pathname)) document.documentElement.classList.add("from-match"); } catch { /* no referrer: as before */ }
   </script>
-  <script type="module" crossorigin src="./assets/hub-AHueoEsC.js"></script>
+  <script type="module" crossorigin src="./assets/hub-DmYRGYr3.js"></script>
   <link rel="modulepreload" crossorigin href="./assets/lifeplaces-Cs3PDFNv.js">
   <link rel="modulepreload" crossorigin href="./assets/src-8uKog64a.js">
   <link rel="modulepreload" crossorigin href="./assets/employment-1kDqjXOZ.js">
   <link rel="modulepreload" crossorigin href="./assets/storm-Y3u8xQj3.js">
   <link rel="modulepreload" crossorigin href="./assets/kinds-DwTj4r4c.js">
   <link rel="stylesheet" crossorigin href="./assets/storm-Bg_xVc6b.css">
-  <link rel="stylesheet" crossorigin href="./assets/hub-BaUO_ZOo.css">
+  <link rel="stylesheet" crossorigin href="./assets/hub-j9tg4U8Z.css">
 
   <link rel="manifest" href="./manifest.webmanifest" />
   <meta name="theme-color" content="#000000" />
@@ -28,10 +28,10 @@
   <meta name="apple-mobile-web-app-title" content="Witchball" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("./sw.js"));</script>
-  <meta name="swm-release" content="Alpha 0.8.5" />
-  <meta name="swm-build" content="b46cab4a9428" />
+  <meta name="swm-release" content="Alpha 0.8.5.1" />
+  <meta name="swm-build" content="02c6ec0a98e5" />
   <script>addEventListener("DOMContentLoaded", () => {
-    const text = "Witchball Alpha 0.8.5 · build b46cab4a9428";
+    const text = "Witchball Alpha 0.8.5.1 · build 02c6ec0a98e5";
     const sp = document.getElementById("splash");
     if (sp) { const v = document.createElement("span"); v.className = "ver"; v.textContent = text; v.style.cssText = "position:absolute;left:0;right:0;bottom:max(3vh,calc(env(safe-area-inset-bottom) + 6px));text-align:center;color:#5f5c56;font:11px/1.4 system-ui,sans-serif;letter-spacing:.06em"; sp.appendChild(v); }
     const app = document.getElementById("app");
