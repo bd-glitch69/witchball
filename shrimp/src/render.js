@@ -1158,7 +1158,8 @@ export class Renderer {
     ctx.fillStyle = left < 10 ? '#ff7b6b' : '#f5e9c8';
     ctx.fillText(`${m}:${String(s).padStart(2, '0')}`, this.W / 2, 45);
     ctx.font = '600 11px sans-serif'; ctx.fillStyle = '#c9b48c';
-    ctx.fillText(`SEED ${S.seed}`, this.W / 2, 70);
+    // (WB-158: the seed is the prototype's own readout, not shown in the game's frame)
+    if (!this.embed) ctx.fillText(`SEED ${S.seed}`, this.W / 2, 70);
   }
 
   bar(ctx, f, corner, x0, y0, right, dt, S) {
